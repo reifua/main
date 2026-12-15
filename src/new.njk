@@ -4,13 +4,22 @@ title: Подати безкоштовне оголошення про неру�
 description: Розмістити безкоштовне оголошення про продаж чи оренду нерухомості
 bootstrap: true
 ---
+<!--
+#
+#<div class="container">
+#  <div class="row">
+#    <div class="col-md-8 offset-md-2">
+#      <h1 class="h3">{{ title }}</h1>
+#      <p class="lead">Ми вам завжди раді! Будь ласка, будьте уважні, заповнюючи форму дійсними даними — це дуже важливо для вас.</p>
+#      {% formApp "add-rent" %}
+#    </div>
+#  </div>
+#</div>
+#
+-->
 
-<div class="container">
-  <div class="row">
-    <div class="col-md-8 offset-md-2">
-      <h1 class="h3">{{ title }}</h1>
-      <p class="lead">Ми вам завжди раді! Будь ласка, будьте уважні, заповнюючи форму дійсними даними — це дуже важливо для вас.</p>
-      {% formApp "add-rent" %}
-    </div>
-  </div>
+<div class="max-w-4xl mx-auto px-4 py-8">
+  <h1 class="h3 text-primary text-left mb-2">{{ title }}</h1>
+  <p class="lead text-gray-600 mb-6">{{ description }}</p>
+  {% formApp "add-rent" %}
 </div>
