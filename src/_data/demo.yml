@@ -1226,7 +1226,7 @@ steps:
                     type: widgets
                     widget: captcha
                     element_id: captcha
-                    action: add_property
+                    action: demo
                     token: cf-turnstile-response
                     required: true
                     class: col-span-12
