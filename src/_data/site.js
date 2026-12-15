@@ -7,10 +7,16 @@ module.exports = {
   logo: '/assets/svg/logo/main.svg',
   // Submit endpoint for the add-property form. Site-specific, so it lives with
   // the site data rather than in the form config (src/_data/add-property.yml).
-  addPropertyEndpoint: 'https://add-property-worker.sparkling-union-9e0a.workers.dev',
-  // Submit endpoint for the demo form. Site-specific stub; the config stays
-  // site-agnostic and never carries a worker URL.
-  demoEndpoint: '/api/demo',
+  addPropertyEndpoint: 'https://add-rent-worker.nameless-shape-ac40.workers.dev',
+  // Submit endpoint for the demo form. Site-specific, same worker as add-property.
+  demoEndpoint: 'https://add-rent-worker.nameless-shape-ac40.workers.dev/?form=demo',
   // Submit endpoint for the notify form (property page modal).
-  notifyEndpoint: 'https://notify-worker.sparkling-union-9e0a.workers.dev'
+  notifyEndpoint: 'https://notify-worker.nameless-shape-ac40.workers.dev',
+  // Turnstile (public config only). Secret key stays in Worker secrets.
+  turnstile: {
+    enabled: true,
+    sitekey: '0x4AAAAAAGwfzkr7xf8ZqKxz',
+    language: 'uk-ua',
+    localHosts: ['localhost', '127.0.0.1']
+  }
 };

@@ -13,6 +13,9 @@ import posts from './lib/collections/posts.js';
 import tagList from './lib/collections/tagList.js';
 import pagedPosts from './lib/collections/pagedPosts.js';
 import pagedPostsByTag from './lib/collections/pagedPostsByTag.js';
+// MOD-4: public manifest consumed by the Cloudflare Worker.
+import { loadYaml } from './_form-engine/tools/yaml.mjs';
+import { buildFormManifest } from './lib/form-manifest.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -105,6 +108,14 @@ export default (config) => {
       'Ч':'ch','Ш':'sh','Щ':'shch','Ь':'','Ю':'iu','Я':'ia'
     };
     return value.replace(/['«»,.—]/g, '').replace(/\s+/g, '-').split('').map(c => map[c] || c).join('').replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+  });
+
+  // Public Worker manifest: /assets/data/form-config.json (MOD-4).
+  // Reads the same YAML the form adapter bakes, so the Worker validates the
+  // exact config the site renders. No endpoint or secret is included.
+  config.addNunjucksFilter('formManifestJson', function(name) {
+    const configFile = path.join(__dirname, 'src', '_data', `${name}.yml`);
+    return JSON.stringify(buildFormManifest(loadYaml(configFile)));
   });
 
   // JSON stringify with </script> escaping for safe use in <script type="application/json"> islands.

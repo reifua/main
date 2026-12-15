@@ -1,0 +1,16 @@
+name = "notify-worker"
+main = "src/index.js"
+compatibility_date = "2026-11-28"
+
+[vars]
+MAIL_FROM = "noreply@sent.rent.if.ua"
+MAIL_REPLY_TO = "noreply@sent.rent.if.ua"
+NOTIFY_EMAIL = "info@realestate.net.ua"
+
+# Cloudflare Email Routing Send Email binding in the rent.if.ua account.
+[[send_email]]
+name = "EMAIL"
+destination_address = "info@realestate.net.ua"
+
+# No [[routes]] / Custom Domain: deployed at
+# notify-worker.<rent-if-ua-account>.workers.dev.
