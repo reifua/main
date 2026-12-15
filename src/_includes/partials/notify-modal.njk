@@ -15,6 +15,18 @@
            validator checks) and the page values the hidden inputs need. #}
         <script id="notify-config" type="application/json">{% notifyConfigIsland %}</script>
         <script id="notify-page" type="application/json">{% notifyPageJson uid, page.url | url, email, title %}</script>
+        {% if site.turnstile and site.turnstile.enabled and site.turnstile.sitekey %}
+        <script>
+          window.TURNSTILE_CONFIG = {
+            enabled: true,
+            sitekey: {{ site.turnstile.sitekey | dump | safe }},
+            language: {{ (site.turnstile.language or 'uk-ua') | dump | safe }},
+            localHosts: {{ (site.turnstile.localHosts or ['localhost', '127.0.0.1']) | dump | safe }}
+          };
+        </script>
+        <script src="{{ '/assets/js/form-engine/captcha.js' | url }}?v={% formEngineVersion %}"></script>
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+        {% endif %}
         <script type="module" src="{{ '/assets/js/form-engine/app.js' | url }}?v={% formEngineVersion %}"></script>
       </div>
     </div>

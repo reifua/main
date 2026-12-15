@@ -122,7 +122,7 @@ test('notify config has captcha widget (turnstile_widget)', () => {
 
 test('site data has notifyEndpoint', () => {
   const siteData = read('src/_data/site.js');
-  assert.match(siteData, /notifyEndpoint:\s*['"]https:\/\/notify-worker\.sparkling-union-9e0a\.workers\.dev['"]/);
+  assert.match(siteData, /notifyEndpoint:\s*['"]https:\/\/notify-worker\.nameless-shape-ac40\.workers\.dev['"]/);
 });
 
 test('notify modal config island carries the whole config file', async () => {
@@ -148,7 +148,7 @@ test('the notify island boots through the modal glue with the notify form contra
   const { configIsland, pageJson } = await bakeNotifyModal();
   const html = `<!doctype html><html><body>
     <div class="modal fade" id="notifyModal"><div class="modal-body">
-      <div id="notify-app" data-endpoint="https://notify-worker.sparkling-union-9e0a.workers.dev"></div>
+      <div id="notify-app" data-endpoint="https://notify-worker.nameless-shape-ac40.workers.dev"></div>
       <script id="notify-config" type="application/json">${configIsland}</script>
       <script id="notify-page" type="application/json">${pageJson}</script>
     </div></div>
@@ -184,7 +184,7 @@ test('Bootstrap 4 page (new) still works after notify changes', async () => {
   const html = await bakeFormApp('add-property');
   assert.match(html, /<form id="add-property-form"/);
   assert.match(html, /"theme":"bootstrap4"/);
-  assert.match(html, /data-endpoint="https:\/\/add-property-worker\.sparkling-union-9e0a\.workers\.dev"/);
+  assert.match(html, /data-endpoint="https:\/\/add-rent-worker\.nameless-shape-ac40\.workers\.dev"/);
 });
 
 test('Tailwind page (demo) still works after notify changes', async () => {

@@ -2,6 +2,14 @@ version: 1
 id: add-property
 theme: bootstrap4
 
+captcha:
+  enabled: true
+  sitekey: '0x4AAAAAAGwfzkr7xf8ZqKxz'
+  language: 'uk-ua'
+  localHosts:
+    - localhost
+    - 127.0.0.1
+
 settings:
   title: Подання оголошення про нерухомість
   description: |

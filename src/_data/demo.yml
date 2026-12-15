@@ -2,6 +2,15 @@ version: 1
 id: demo
 theme: tailwind
 
+captcha:
+  enabled: true
+  sitekey: '0x4AAAAAAGwfzkr7xf8ZqKxz'
+  action: demo
+  language: 'uk-ua'
+  localHosts:
+    - localhost
+    - 127.0.0.1
+
 settings:
   title: Подання оголошення про нерухомість
   description: |

@@ -55,7 +55,7 @@ test('the adapter bakes add-property with the worker endpoint and theme bootstra
   assert.match(html, /<script type="module" src="\/assets\/js\/form-engine\/app\.js\?v=[0-9a-f]+"><\/script>/);
   assert.match(
     html,
-    /<div id="add-property-app" data-endpoint="https:\/\/add-property-worker\.sparkling-union-9e0a\.workers\.dev">/,
+    /<div id="add-property-app" data-endpoint="https:\/\/add-rent-worker\.nameless-shape-ac40\.workers\.dev">/,
   );
 
   // The inlined Leaflet blob and the JSON island are script bodies, not
