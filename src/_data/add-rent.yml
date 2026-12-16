@@ -5,7 +5,7 @@ theme: tailwind
 captcha:
   enabled: true
   sitekey: '0x4AAAAAAGwfzkr7xf8ZqKxz'
-  #action: demo
+  action: add_property
   language: 'uk-ua'
   localHosts:
     - localhost
@@ -1226,7 +1226,7 @@ steps:
                     type: widgets
                     widget: captcha
                     element_id: captcha
-                    action: demo
+                    action: add_property
                     token: cf-turnstile-response
                     required: true
                     class: col-span-12

@@ -1,12 +1,13 @@
-// add-property handler for rent.if.ua. Adapted from
-// realtyua/main/workers/add-property-worker.js; delivery settings use rent.if.ua.
+// Generic form handler for rent.if.ua (add-rent worker).
+// Reads form id from payload, loads the matching public manifest, validates by
+// manifest contract, and optionally sends email (submit.sendEmail !== false).
 
-import { jsonResponse, corsHeaders, verifyTurnstile, loadManifest, siteHostname } from './turnstile.js';
+import { jsonResponse, corsHeaders, verifyTurnstile, loadManifest, siteHostname, isValidFormId } from './turnstile.js';
 import { buildSubmissionBody, validateManifest } from './form-validation.js';
 
 const MAX_PHOTOS = 4;
 const MAX_TOTAL_BYTES = 2 * 1024 * 1024;
-const DEFAULT_CAPTCHA_ACTION = 'add_property';
+const DEFAULT_CAPTCHA_ACTION = 'submit';
 
 async function readPayload(request) {
   const contentType = (request.headers.get('content-type') || '').toLowerCase();
@@ -22,13 +23,14 @@ async function readPayload(request) {
     for (const entry of form.getAll('images')) {
       if (entry && typeof entry.arrayBuffer === 'function') photos.push(entry);
     }
-    return { token: form.get('cf-turnstile-response'), data: data, photos: photos };
+    return { token: form.get('cf-turnstile-response'), data: data, photos: photos, formId: form.get('form') };
   }
   const payload = await request.json();
   return {
-    token: payload['cf-turnstile-response'],
-    data: payload.data,
-    photos: Array.isArray(payload.images) ? payload.images : [],
+    token: payload && payload['cf-turnstile-response'],
+    data: payload && payload.data,
+    photos: Array.isArray(payload && payload.images) ? payload.images : [],
+    formId: payload && payload.form,
   };
 }
 
@@ -59,6 +61,13 @@ async function buildAttachments(photos) {
   return { attachments: attachments };
 }
 
+function payloadFormId(payload) {
+  const raw = payload && payload.formId;
+  if (typeof raw === 'string' && raw) return raw;
+  if (payload && payload.data && typeof payload.data.form === 'string') return payload.data.form;
+  return '';
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === 'OPTIONS') {
@@ -75,13 +84,18 @@ export default {
       return jsonResponse({ success: false, error: 'Invalid data', code: 'E_INVALID_PAYLOAD' }, 400);
     }
 
-    const site = siteHostname(request);
-    const manifest = await loadManifest(env);
-    if (!manifest || !Array.isArray(manifest.fields) || manifest.fields.length === 0) {
-      return jsonResponse({ success: false, error: 'Form configuration not found', code: 'E_CONFIG_MISSING' }, 500);
+    const formId = payloadFormId(payload);
+    if (!isValidFormId(formId)) {
+      return jsonResponse({ success: false, error: 'Unknown form', code: 'E_FORM_UNKNOWN' }, 400);
     }
 
-    // The action comes from the form config, not from site-specific code.
+    const site = siteHostname(request);
+    const manifest = await loadManifest(env, formId);
+    if (!manifest || manifest.id !== formId || !Array.isArray(manifest.fields) || manifest.fields.length === 0) {
+      return jsonResponse({ success: false, error: 'Form configuration not found', code: 'E_FORM_UNKNOWN' }, 400);
+    }
+
+    // The action comes from the form config/manifest, not from site-specific code.
     const captchaCfg = manifest.captcha || {};
     const captchaAction = captchaCfg.action || DEFAULT_CAPTCHA_ACTION;
 
@@ -109,6 +123,11 @@ export default {
       return jsonResponse({ success: false, errors: errors }, 400);
     }
 
+    const sendEmail = !(manifest.submit && manifest.submit.sendEmail === false);
+    if (!sendEmail) {
+      return jsonResponse({ success: true });
+    }
+
     const { lines, subject } = buildSubmissionBody(manifest, data);
 
     const to = env.ADD_RENT_EMAIL || 'info@realestate.net.ua';
@@ -116,17 +135,18 @@ export default {
     const replyTo = data.email || env.MAIL_REPLY_TO || from;
 
     const text = [
-      'Нове оголошення про нерухомість',
+      'Нове оголошення нерухомості',
       '===============================',
       '',
       'Сайт: ' + site,
+      'Форма: ' + formId,
       'Дата: ' + new Date().toISOString().replace('T', ' ').slice(0, 19),
       'Фото: ' + attachments.length,
       '',
       lines.join('\n'),
       '',
       '---',
-      'Надіслано через форму додавання оголошення',
+      'Надіслано з форми оголошення нерухомості',
     ].join('\n');
 
     if (!env.EMAIL) {

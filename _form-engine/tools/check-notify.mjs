@@ -1,21 +1,19 @@
 #!/usr/bin/env node
-// Post-build gate for the config-driven Notify modal (Eleventy twin).
+// Post-build gate for the config-driven Notify modal.
 //
-//   node _form-engine/tools/check-notify.mjs [dist]
+//   node _form-engine/tools/check-notify.mjs [_site]
 //
-// Ported from the Jekyll _form-engine/tools/check-notify.mjs: same
-// assertions, only the platform paths differ - the built site lives in dist/
-// (Eleventy) instead of _site/ (Jekyll), and the engine is imported from
-// src/assets/js/form-engine/. Like the Jekyll original the tool is
+// The old check was pinned to one fixture page (selling-1616174455); under
+// `--limit_posts 1` that post is not even built, so this tool is
 // post-agnostic: it finds every built page that carries the modal and runs
 // the same assertions on each. Pages are located by their content, never by
-// a hardcoded path, so a full build checks all of them.
+// a hardcoded path, so a full build checks all of them and a fast build
+// checks the one that exists.
 //
 // What it asserts per page:
 //   - the mount element, endpoint and both JSON islands are present
-//   - the islands parse; config says id=notify, version=1, has steps, and the
-//     page island carries uid/url/email/title, and the uid matches the built
-//     filename when it has one
+//   - the islands parse; config says id=notify, page island carries uid/url/
+//     email/title, and the uid matches the built filename when it has one
 //   - the module include is form-engine/app.js and the legacy notify.js is gone
 //   - the config renders (in node, via the same FormRender the browser uses)
 //     into the legacy form contract: id, novalidate, data-form, action,
@@ -114,16 +112,11 @@ function checkPage(file) {
   }
 
   // Render the config exactly as the browser glue does: endpoint merged into
-  // submit.action first, then the theme's form contract. The 11ty glue mounts
-  // with the island's theme (bootPage/bootModal), so the check renders with
-  // it too instead of relying on the bootstrap4 default.
-  const rendered = FormRender.render(
-    {
-      ...config,
-      submit: { ...(config.submit || {}), action: endpoint, method: 'POST' },
-    },
-    { theme: config.theme || 'bootstrap4' },
-  );
+  // submit.action first, then the theme's form contract.
+  const rendered = FormRender.render({
+    ...config,
+    submit: { ...(config.submit || {}), action: endpoint, method: 'POST' },
+  });
 
   if (!/^<form id="notify-form" method="POST"/.test(rendered)) {
     fail(rel, 'rendered form lost id="notify-form" method="POST"');
@@ -153,7 +146,8 @@ const pages = htmlFiles(siteDir).filter((file) => readFileSync(file, 'utf8').inc
 if (!pages.length) {
   console.error(
     'check-notify: no built page carries the notify modal.\n' +
-      '  A property page (rental_entry layout, notify: true) must be in dist/.',
+      '  A property page must be in the build (under --limit_posts 1 that means\n' +
+      '  the newest post exists in _site).',
   );
   process.exit(1);
 }

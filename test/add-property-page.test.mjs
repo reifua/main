@@ -9,7 +9,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 // Same detector the render suite uses: the Eleventy site has no Alpine, so the
 // baked page must carry hooks only.
-const ALPINE = /\b(x-[a-z]+|@[a-z]+(\.[a-z0-9]+)*|:[a-z-]+)=/;
+const ALPINE = /(x-[a-z]+|@[a-z]+(.[a-z0-9]+)*|:[a-z-]+)=/;
 
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 
@@ -29,34 +29,28 @@ async function bake() {
   return shortcodes.formApp;
 }
 
-test('src/new.njk renders add-property, not the demo, and asks for Bootstrap', () => {
+test('src/new.njk renders add-rent (no bootstrap front matter)', () => {
   const page = read('src/new.njk');
 
-  assert.match(page, /\{%\s*formApp\s+"add-property"\s*%\}/);
-  assert.doesNotMatch(page, /\{%\s*formApp\s+"demo"\s*%\}/);
-  assert.match(page, /^bootstrap:\s*true$/m);
+  assert.match(page, /\{%\s*formApp\s+"add-rent"\s*%\}/);
+  assert.doesNotMatch(page, /\{%\s*formApp\s+"add-property"\s*%\}/);
+  assert.doesNotMatch(page, /^bootstrap:\s*true$/m);
 });
 
-test('the default layout loads Bootstrap 4 only for flagged pages', () => {
-  const layout = read('src/_includes/layouts/default.njk');
-  const block = layout.match(/\{%\s*if bootstrap\s*%\}([\s\S]*?)\{%\s*endif\s*%\}/);
-
-  assert.ok(block, 'default.njk must gate the vendor stylesheet on `bootstrap`');
-  assert.match(block[1], /\/assets\/vendor\/bootstrap4\.css/);
-});
-
-test('the adapter bakes add-property with the worker endpoint and theme bootstrap4', async () => {
+test('the adapter bakes add-rent with default worker endpoint and theme tailwind', async () => {
   const formApp = await bake();
-  const html = formApp('add-property');
+  const html = formApp('add-rent');
 
-  assert.match(html, /<form id="add-property-form" method="POST"/);
-  assert.match(html, /<script id="add-property-config" type="application\/json">/);
-  assert.match(html, /"theme":"bootstrap4"/);
+  assert.match(html, /<form id="add-rent-form" method="POST"/);
+  assert.match(html, /<script id="add-rent-config" type="application\/json">/);
+  assert.match(html, /"theme":"tailwind"/);
   assert.match(html, /<script type="module" src="\/assets\/js\/form-engine\/app\.js\?v=[0-9a-f]+"><\/script>/);
   assert.match(
     html,
-    /<div id="add-property-app" data-endpoint="https:\/\/add-rent-worker\.nameless-shape-ac40\.workers\.dev">/,
+    /<div id="add-rent-app" data-endpoint="https:\/\/add-rent-worker\.nameless-shape-ac40\.workers\.dev">/,
   );
+  // No legacy per-form demo query parameter in endpoint.
+  assert.doesNotMatch(html, /[?&]form=demo/);
 
   // The inlined Leaflet blob and the JSON island are script bodies, not
   // attributes; the form markup between them must carry no Alpine directives.

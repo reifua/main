@@ -7,7 +7,7 @@
 		"start": "npm run serve",
 		"serve": "npm run clean && node lib/build-css.mjs --serve",
 		"watch": "npm run clean && node lib/build-css.mjs --watch",
-		"build": "npm run clean && cross-env NODE_ENV=production node lib/build-css.mjs && cross-env NODE_ENV=production eleventy",
+		"build": "npm run clean && cross-env NODE_ENV=production node lib/build-css.mjs && cross-env NODE_ENV=production eleventy && node node_modules/@realtyua/form-engine/tools/form-manifests.mjs --data-dir src/_data --out-dir dist/assets/data",
 		"debug": "DEBUG=Eleventy* npm run build",
 		"test": "node --test --test-force-exit --test-timeout=60000 --test-concurrency=2 \"test/*.test.mjs\"",
 		"validate": "node _form-engine/tools/validate-config.mjs src/_data/add-property.yml --strict",

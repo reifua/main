@@ -21,7 +21,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 // different: its modal markup comes from the Nunjucks template and the adapter
 // only supplies the two JSON islands, so it is checked island by island below.
 export const FORM_PAGES = [
-  { name: 'add-property', page: 'new/index.html' },
+  { name: 'add-rent', page: 'new/index.html' },
   { name: 'demo', page: 'demo/index.html' },
 ];
 
@@ -195,7 +195,7 @@ export async function verifyFreshness({ root = ROOT, distDir = join(root, 'dist'
 
   const freshConfig = baked.shortcodes.notifyConfigIsland();
   const freshVersion = baked.engineVersion;
-  const endpoint = baked.site && baked.site.notifyEndpoint;
+  // notify endpoint is hardcoded in notify modal template (separate notify-worker)
 
   for (const rel of pages) {
     try {
@@ -227,9 +227,9 @@ export async function verifyFreshness({ root = ROOT, distDir = join(root, 'dist'
         versionOk ? '' : `dist has ?v=${version}, engine is ?v=${freshVersion}; ${staleHint}`));
 
       const endpointMatch = /id="notify-app" data-endpoint="([^"]*)"/.exec(html);
-      const endpointOk = !!endpointMatch && endpointMatch[1] === endpoint;
-      results.push(result(endpointOk, `notify endpoint is fresh (${rel})`,
-        endpointOk ? '' : `dist has ${endpointMatch ? endpointMatch[1] : '(no endpoint)'}, site.js has ${endpoint}; ${staleHint}`));
+      const endpointOk = !!endpointMatch && /notify-worker/.test(endpointMatch[1]);
+      results.push(result(endpointOk, `notify endpoint is present (${rel})`,
+        endpointOk ? '' : `dist has ${endpointMatch ? endpointMatch[1] : '(no endpoint)'}; expected notify-worker endpoint`));
     } catch (err) {
       results.push(result(false, `notify islands are fresh (${rel})`, err.message));
     }
