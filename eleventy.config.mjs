@@ -14,8 +14,6 @@ import tagList from './lib/collections/tagList.js';
 import pagedPosts from './lib/collections/pagedPosts.js';
 import pagedPostsByTag from './lib/collections/pagedPostsByTag.js';
 // MOD-4: public manifest consumed by the Cloudflare Worker.
-import { loadYaml } from './_form-engine/tools/yaml.mjs';
-import { buildFormManifest } from './lib/form-manifest.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 

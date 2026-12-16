@@ -22,18 +22,25 @@ function corsHeaders() {
 }
 
 const ALLOWED_HOSTNAMES = ['www.rent.if.ua', 'rent.if.ua'];
-const MANIFEST_URL = 'https://www.rent.if.ua/assets/data/form-config.json';
+const MANIFEST_BASE_URL = 'https://www.rent.if.ua/assets/data/forms/';
 const MANIFEST_TTL_MS = 15 * 60 * 1000;
+const FORM_ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
-export async function loadManifest(env) {
+export function isValidFormId(id) {
+  return typeof id === 'string' && FORM_ID_RE.test(id);
+}
+
+export async function loadManifest(env, id) {
+  if (!isValidFormId(id)) return null;
+  const url = MANIFEST_BASE_URL + id + '.json';
   const cache = caches.default;
-  const cached = await cache.match(MANIFEST_URL);
+  const cached = await cache.match(url);
   if (cached) return cached.json();
-  const res = await fetch(MANIFEST_URL, { cf: { cacheTtl: MANIFEST_TTL_MS, cacheEverything: true } });
+  const res = await fetch(url, { cf: { cacheTtl: MANIFEST_TTL_MS, cacheEverything: true } });
   if (!res.ok) return null;
   const copy = res.clone();
   const manifest = await res.json();
-  await cache.put(MANIFEST_URL, copy);
+  await cache.put(url, copy);
   return manifest;
 }
 

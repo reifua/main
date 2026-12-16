@@ -32,6 +32,13 @@
     "assets": { "$ref": "#/$defs/assets" }
   },
   "$defs": {
+    "actionSelector": {
+      "description": "One CSS selector or a list of selectors that locate an action control.",
+      "anyOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 }
+      ]
+    },
     "condition": {
       "description": "One visibility/validation rule. `values` is an equality set, `value` is a comparison expression such as '>0', `except` negates.",
       "type": "object",
@@ -279,6 +286,10 @@
           "description": "How the worker's reply is read back. Defaults to success.",
           "enum": ["success", "errors"]
         },
+        "sendEmail": {
+          "description": "Manifest flag for the worker: whether a real submission should send email. Defaults to true when omitted.",
+          "type": "boolean"
+        },
         "errors": {
           "description": "Worker code -> user copy. Overrides the engine's built-in map, so a form can carry its own messages in its own file.",
           "type": "object",
@@ -288,7 +299,7 @@
     },
 
     "behavior": {
-      "description": "How the runtime presents the form. `mode: page` runs the wizard chrome (the default); `mode: modal` runs the modal life-cycle (captcha on shown, reset on show, JSON payload).",
+      "description": "How the runtime presents the form. `mode` is the only dispatch: `page` runs the wizard chrome (the default), `modal` runs the modal life-cycle (captcha on shown, reset on show, JSON payload). The form id, config filename and field names never select a profile.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -305,11 +316,62 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "hide": { "type": "string" },
-            "show": { "type": "string" }
+            "hide": { "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
+            "show": { "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] }
           }
         },
-        "reset": { "type": "boolean" }
+        "reset": { "type": "boolean" },
+        "submit": {
+          "description": "Legacy single-selector override for the submit action; prefer actions.submit.",
+          "type": "string"
+        },
+        "actions": {
+          "description": "Per-form action overrides. Each value is a CSS selector (or list of selectors) for that action. Omitted actions resolve from the neutral data-form-action hooks and the theme's default chrome.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "submit": { "$ref": "#/$defs/actionSelector" },
+            "reset": { "$ref": "#/$defs/actionSelector" },
+            "cancel": { "$ref": "#/$defs/actionSelector" },
+            "retry": { "$ref": "#/$defs/actionSelector" }
+          }
+        },
+        "status": {
+          "description": "CSS selectors for the modal error/success status nodes; default to [data-form-error] / [data-form-success].",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "error": { "type": "string" },
+            "success": { "type": "string" }
+          }
+        },
+        "notice": {
+          "description": "CSS selector of the local/notice node; defaults to [data-form-notice].",
+          "type": "string"
+        },
+        "retry": {
+          "description": "CSS selector of the captcha retry trigger; defaults to [data-captcha-retry].",
+          "type": "string"
+        },
+        "retryNotice": {
+          "description": "CSS selector of the notice shown after a captcha error; defaults to [data-form-captcha-retry].",
+          "type": "string"
+        },
+        "events": {
+          "description": "Lifecycle event names on the modal element. Bootstrap 4 names are the default.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "show": { "type": "string" },
+            "shown": { "type": "string" },
+            "hide": { "type": "string" },
+            "hidden": { "type": "string" }
+          }
+        },
+        "timestamp": {
+          "description": "Name of the timestamp field refreshed on reset; defaults to timestamp.",
+          "type": "string"
+        }
       }
     },
 
@@ -444,6 +506,10 @@
           "description": "For type `widgets`: which component to mount.",
           "enum": ["captcha", "location", "map", "price_info"]
         },
+        "iconPath": {
+          "description": "For `widget: map`: base path for Leaflet marker icons; falls back to settings.mapIconPath. No assets path is baked into the runtime.",
+          "type": "string"
+        },
         "fields": {
           "description": "Sub-fields of a composite widget such as the location cascade.",
           "type": "array",
@@ -498,7 +564,18 @@
         "errorTitle": { "type": "string" },
         "errorCode": { "type": "string" },
         "retry": { "type": "string" },
-        "close": { "type": "string" }
+        "close": { "type": "string" },
+        "actions": {
+          "description": "Labels for action controls the engine generates. Overrides the legacy per-action keys above.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "submit": { "type": "string" },
+            "reset": { "type": "string" },
+            "cancel": { "type": "string" },
+            "retry": { "type": "string" }
+          }
+        }
       }
     },
 

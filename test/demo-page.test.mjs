@@ -54,7 +54,7 @@ test('src/demo.njk renders demo, not the add-property, and does not ask for Boot
   assert.doesNotMatch(page, /^bootstrap:\s*true$/m);
 });
 
-test('the adapter bakes demo with the worker endpoint and theme tailwind', async () => {
+test('the adapter bakes demo with default worker endpoint and theme tailwind', async () => {
   const formApp = await bake();
   const html = formApp('demo');
 
@@ -64,8 +64,10 @@ test('the adapter bakes demo with the worker endpoint and theme tailwind', async
   assert.match(html, /<script type="module" src="\/assets\/js\/form-engine\/app\.js\?v=[0-9a-f]+"><\/script>/);
   assert.match(
     html,
-    /<div id="demo-app" data-endpoint="https:\/\/add-rent-worker\.nameless-shape-ac40\.workers\.dev\/\?form=demo">/,
+    /<div id="demo-app" data-endpoint="https:\/\/add-rent-worker\.nameless-shape-ac40\.workers\.dev">/,
   );
+  // Legacy demo routing by query param is removed; form id is carried in payload.
+  assert.doesNotMatch(html, /[?&]form=demo/);
 
   // The inlined Leaflet blob and the JSON island are script bodies, not
   // attributes; the form markup between them must carry no Alpine directives.

@@ -56,9 +56,9 @@ test('notify modal partial exists with Bootstrap 4 markup', () => {
   assert.match(modal, /class="modal-body"/);
 });
 
-test('notify modal includes notify-app with endpoint from site data', () => {
+test('notify modal includes notify-app with its own notify-worker endpoint', () => {
   const modal = read('src/_includes/partials/notify-modal.njk');
-  assert.match(modal, /id="notify-app" data-endpoint="\{\{ site\.notifyEndpoint \}\}"/);
+  assert.match(modal, /id="notify-app" data-endpoint="https:\/\/notify-worker\.nameless-shape-ac40\.workers\.dev"/);
 });
 
 test('notify modal includes config island via notifyConfigIsland shortcode', () => {
@@ -120,9 +120,12 @@ test('notify config has captcha widget (turnstile_widget)', () => {
   assert.match(notifyConfig, /id="turnstile-widget"/);
 });
 
-test('site data has notifyEndpoint', () => {
+test('site data has one defaultFormEndpoint and no legacy per-form endpoints', () => {
   const siteData = read('src/_data/site.js');
-  assert.match(siteData, /notifyEndpoint:\s*['"]https:\/\/notify-worker\.nameless-shape-ac40\.workers\.dev['"]/);
+  assert.match(siteData, /defaultFormEndpoint:\s*['"]https:\/\/add-rent-worker\.nameless-shape-ac40\.workers\.dev['"]/);
+  assert.doesNotMatch(siteData, /addPropertyEndpoint/);
+  assert.doesNotMatch(siteData, /demoEndpoint/);
+  assert.doesNotMatch(siteData, /notifyEndpoint/);
 });
 
 test('notify modal config island carries the whole config file', async () => {
@@ -180,15 +183,17 @@ test('formEngineVersion shortcode returns version string', async () => {
   assert.match(version, /^[0-9a-f]{12}$/);
 });
 
-test('Bootstrap 4 page (new) still works after notify changes', async () => {
-  const html = await bakeFormApp('add-property');
-  assert.match(html, /<form id="add-property-form"/);
-  assert.match(html, /"theme":"bootstrap4"/);
+test('Tailwind page (add-rent) still works after notify changes', async () => {
+  const html = await bakeFormApp('add-rent');
+  assert.match(html, /<form id="add-rent-form"/);
+  assert.match(html, /"theme":"tailwind"/);
   assert.match(html, /data-endpoint="https:\/\/add-rent-worker\.nameless-shape-ac40\.workers\.dev"/);
+  assert.doesNotMatch(html, /[?&]form=demo/);
 });
 
 test('Tailwind page (demo) still works after notify changes', async () => {
   const html = await bakeFormApp('demo');
   assert.match(html, /<form id="demo-form"/);
   assert.match(html, /"theme":"tailwind"/);
+  assert.doesNotMatch(html, /[?&]form=demo/);
 });

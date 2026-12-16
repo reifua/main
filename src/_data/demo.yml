@@ -7,6 +7,9 @@ captcha:
   sitekey: '0x4AAAAAAGwfzkr7xf8ZqKxz'
   action: demo
   language: 'uk-ua'
+
+submit:
+  sendEmail: false
   localHosts:
     - localhost
     - 127.0.0.1
