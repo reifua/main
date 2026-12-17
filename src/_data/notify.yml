@@ -1,5 +1,6 @@
 version: 1
 id: notify
+theme: tailwind
 
 # Modal form: the runtime runs the modal life-cycle, not the wizard chrome.
 behavior:
@@ -15,16 +16,16 @@ settings:
     email: Введіть коректну електронну пошту
   required:
     marker: '*'
-    class: text-danger
-    tooltip: "Це поле є обов'язкове"
+    class: text-red-600 text-sm font-bold
+    tooltip: "Це поле є обов'язковим"
     message: "Будь ласка, заповніть це поле"
 
 steps:
   - id: form
     rows:
-      - class: row
+      - class: grid grid-cols-12 gap-4
         fields:
-          # ----- невидимі службові поля -------------------------------------
+          # ----- Сховані службові поля -------------------------------------
           - name: honeypot_hint
             type: raw
             html: |-
@@ -43,7 +44,7 @@ steps:
           - name: property_title
             type: hidden
 
-          # ----- причина (обов'язкова) --------------------------------------
+          # ----- Причина (обов'язкова) --------------------------------------
           - name: reason
             type: select
             required: true
@@ -51,103 +52,103 @@ steps:
             placeholder: Оберіть причину
             autocomplete: "off"
             feedback:
-              valid: Причину обрано
+              valid: Причина обрана
               invalid: Оберіть причину
             validation:
               required: Оберіть причину
             options:
               - value: not_actual
-                label: "Оголошення вже не актуальне (продано/здано)"
+                label: "Оголошення більше не актуальне (продано/знято)"
               - value: moved_to_archive
-                label: Помилково переміщено в архів
+                label: Перенесено в архів автоматично
               - value: wrong_price
-                label: Ціна вказана неправильно
+                label: Неправильно вказана ціна
               - value: wrong_info
-                label: Інформація в описі неточна
+                label: Некоректні дані в оголошенні
               - value: error
-                label: "Помилка в оголошенні (адреса, контакти тощо)"
+                label: "Помилка в оголошенні (фото, опис тощо)"
               - value: duplicate
-                label: Це дублікат іншого оголошення
+                label: Це дубль іншого оголошення
               - value: other
-                label: "Інше (напишіть нижче)"
+                label: "Інше (вкажіть у деталях)"
 
-          # ----- опис проблеми ------------------------------------------------
+          # ----- Деталі -------------------------------------------------------
           - name: details
             type: textarea
-            label: Опис проблеми
+            label: Деталі повідомлення
             maxlength: 256
-            pattern: "^[а-яА-ЯіїєґІЇЄҐ0-9\\s\\-–—,\\.!?\\(\\)«»@_#\\+:;'\"]*$"
+            pattern: "^[А-Яа-яЁёЇїІіЄєҐґ0-9\\s\\-—.,!?()<>@_#+:;'\"]*$"
             autocomplete: "off"
             spellcheck: false
-            placeholder: "Опишіть, що саме не так з оголошенням..."
+            placeholder: "Детально, що саме не так з оголошенням..."
             helper: '<span id="notify-counter" data-countdown="details">256</span> символів залишилось'
             feedback:
               valid: Текст введено правильно
-              invalid: Тільки українська кирилиця, цифри, пробіли та розділові знаки
+              invalid: Некоректні символи, лише букви, цифри і базові знаки
             validation:
-              pattern: Тільки українська кирилиця, цифри, пробіли та розділові знаки
+              pattern: Некоректні символи, лише букви, цифри і базові знаки
 
-          # ----- контакти (необов'язково) ------------------------------------
+          # ----- Контакти (опціонально) -------------------------------------
           - name: contact_name
             type: text
-            label: "Ім'я (необов'язково)"
-            col: col-md-4
+            label: "Ім'я (опціонально)"
+            col: md:col-span-4
             minlength: 2
             maxlength: 50
-            pattern: "^[а-яА-ЯіїєґІЇЄҐ0-9\\s\\-\\.@_]+$"
+            pattern: "^[А-Яа-яЁёЇїІіЄєҐґ0-9\\s\\-.@_]+$"
             autocomplete: "off"
             placeholder: Ваше ім'я
             feedback:
               valid: Текст введено правильно
-              invalid: Тільки українська кирилиця, цифри, пробіли та розділові знаки
+              invalid: Некоректні символи, лише букви, цифри і базові знаки
             validation:
-              pattern: Тільки українська кирилиця, цифри, пробіли та розділові знаки
+              pattern: Некоректні символи, лише букви, цифри і базові знаки
 
           - name: contact_phone
             type: tel
-            label: "Телефон (необов'язково)"
-            col: col-md-4
+            label: "Телефон (опціонально)"
+            col: md:col-span-4
             minlength: 5
             maxlength: 20
-            pattern: "^[\\+\\d\\s\\-\\(\\)]+$"
+            pattern: "^[\\+\\d\\s\\-()]+$"
             autocomplete: "off"
             placeholder: "+380 (__) ___-__-__"
             feedback:
               valid: Текст введено правильно
-              invalid: Тільки цифри, +, -, пробіли та дужки
+              invalid: Тільки цифри, +, -, пробіли і дужки
             validation:
-              pattern: Тільки цифри, +, -, пробіли та дужки
+              pattern: Тільки цифри, +, -, пробіли і дужки
 
           - name: contact_email
             type: email
-            label: "Електронна пошта (необов'язково)"
-            col: col-md-4
+            label: "Електронна пошта (опціонально)"
+            col: md:col-span-4
             minlength: 3
             maxlength: 254
-            pattern: "^[a-zA-Z0-9@\\.\\-_]+$"
+            pattern: "^[a-zA-Z0-9@.\\-_]+$"
             autocomplete: "off"
             placeholder: email@gmail.com
             feedback:
               valid: Текст введено правильно
-              invalid: Введіть коректну електронну пошту
+              invalid: Невірний формат електронної пошти
             validation:
-              email: Введіть коректну електронну пошту
-              pattern: Введіть коректну електронну пошту
+              email: Невірний формат електронної пошти
+              pattern: Невірний формат електронної пошти
 
-          # ----- статус сабміту -------------------------------------------------
+          # ----- Блоки стану -------------------------------------------------
           - name: notify_error_block
             type: raw
             html: |-
-              <div id="notify-error" class="alert alert-danger d-none" role="alert">
-                На жаль, сталася помилка. Спробуйте ще раз пізніше.
+              <div id="notify-error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded hidden" role="alert">
+                Щось пішло не так, спробуйте ще раз. Спробуйте пізніше.
               </div>
 
           - name: notify_success_block
             type: raw
             html: |-
-              <div id="notify-success" class="d-none">
-                <div class="alert alert-success" role="alert">
-                  <strong>Дякуємо за повідомлення!</strong> Ваше повідомлення отримано. Ми перевіримо оголошення найближчим часом.
+              <div id="notify-success" class="hidden">
+                <div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded" role="alert">
+                  <strong>Повідомлення надіслано!</strong> Ваше повідомлення прийнято. Ви можете закрити це вікно.
                 </div>
               </div>
 
@@ -157,15 +158,15 @@ steps:
 
           - name: notify_local_notice
             type: raw
-            html: '<div class="alert alert-info mb-3 d-none" id="notify-local-notice"><small>Turnstile пропущено (локальний режим)</small></div>'
+            html: '<div class="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded mb-3 hidden" id="notify-local-notice"><small>Turnstile вимкнено (локальний режим)</small></div>'
 
           - name: notify_captcha_retry
             type: raw
             html: |-
-              <div class="mb-3 d-none" id="notify-captcha-retry">
-                <button type="button" id="notify-captcha-retry-btn" class="btn btn-link btn-sm">Спробувати ще раз</button>
+              <div class="mb-3 hidden" id="notify-captcha-retry">
+                <button type="button" id="notify-captcha-retry-btn" class="text-blue-600 hover:text-blue-800 text-sm underline">Спробувати знову</button>
               </div>
 
           - name: notify_submit
             type: raw
-            html: '<button type="submit" id="notify-submit" class="btn btn-primary">Надіслати</button>'
+            html: '<button type="submit" id="notify-submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">Надіслати</button>'

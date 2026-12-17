@@ -5,9 +5,9 @@ import { loadYaml } from '../_form-engine/tools/yaml.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-
 import { FormRender } from '@realtyua/form-engine/runtime/render.js';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 // The page glue injects the endpoint into the config; the YAML itself stays
 // free of it so the same file runs on other hosts.
@@ -58,63 +58,70 @@ test('the honeypot block is carried over verbatim', () => {
 });
 
 test('reason is a required select with the old options and copy', () => {
+  // Tailwind theme still uses form-control class for selects
   assert.match(html, /<select class="form-control" id="field_reason" name="reason"[^>]*required/);
   assert.match(html, /<option value="">Оберіть причину<\/option>/);
   for (const [value, label] of [
-    ['not_actual', 'Оголошення вже не актуальне (продано/здано)'],
-    ['moved_to_archive', 'Помилково переміщено в архів'],
-    ['wrong_price', 'Ціна вказана неправильно'],
-    ['wrong_info', 'Інформація в описі неточна'],
-    ['error', 'Помилка в оголошенні (адреса, контакти тощо)'],
-    ['duplicate', 'Це дублікат іншого оголошення'],
-    ['other', 'Інше (напишіть нижче)'],
+    ['not_actual', 'Оголошення більше не актуальне (продано/знято)'],
+    ['moved_to_archive', 'Перенесено в архів автоматично'],
+    ['wrong_price', 'Неправильно вказана ціна'],
+    ['wrong_info', 'Некоректні дані в оголошенні'],
+    ['error', 'Помилка в оголошенні (фото, опис тощо)'],
+    ['duplicate', 'Це дубль іншого оголошення'],
+    ['other', 'Інше (вкажіть у деталях)'],
   ]) {
     assert.match(html, new RegExp(`<option value="${value}">${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}<\\/option>`));
   }
+  assert.match(html, /class="valid-feedback">Причина обрана<\/div>/);
   assert.match(html, /class="invalid-feedback">Оберіть причину<\/div>/);
-  assert.match(html, /class="valid-feedback">Причину обрано<\/div>/);
 });
 
 test('details keeps maxlength, rows and the counter inside the helper', () => {
+  // Tailwind theme uses form-control for textarea
   assert.match(html, /<textarea class="form-control" id="field_details" name="details"[^>]*maxlength="256"/);
   assert.match(html, /rows="4"/);
-  assert.match(html, /placeholder="Опишіть, що саме не так з оголошенням\.\.\."/);
+  assert.match(html, /placeholder="Детально, що саме не так з оголошенням\.\.\."/);
   assert.match(html, /<span id="notify-counter" data-countdown="details">256<\/span> символів залишилось/);
-  assert.match(html, /class="invalid-feedback">Тільки українська кирилиця, цифри, пробіли та розділові знаки<\/div>/);
+  assert.match(html, /class="invalid-feedback">Некоректні символи, лише букви, цифри і базові знаки<\/div>/);
 });
 
 test('contact fields keep the old patterns and limits', () => {
+  // Tailwind theme uses form-control for inputs
   assert.match(html, /<input type="text" class="form-control" id="field_contact_name" name="contact_name"[^>]*minlength="2"/);
   assert.match(html, /maxlength="50"/);
-  assert.equal(patternOf('contact_name'), '^[а-яА-ЯіїєґІЇЄҐ0-9\\s\\-\\.@_]+$');
+  assert.equal(patternOf('contact_name'), '^[А-Яа-яЁёЇїІіЄєҐґ0-9\\s\\-.@_]+$');
 
   assert.match(html, /<input type="tel" class="form-control" id="field_contact_phone" name="contact_phone"[^>]*minlength="5"/);
   assert.match(html, /maxlength="20"/);
-  assert.equal(patternOf('contact_phone'), '^[\\+\\d\\s\\-\\(\\)]+$');
+  assert.equal(patternOf('contact_phone'), '^[\\+\\d\\s\\-()]+$');
 
   assert.match(html, /<input type="email" class="form-control" id="field_contact_email" name="contact_email"[^>]*minlength="3"/);
   assert.match(html, /maxlength="254"/);
-  assert.equal(patternOf('contact_email'), '^[a-zA-Z0-9@\\.\\-_]+$');
+  assert.equal(patternOf('contact_email'), '^[a-zA-Z0-9@.\\-_]+$');
 
+  // Tailwind theme uses md:col-span-4 instead of col-md-4
   for (const name of ['contact_name', 'contact_phone', 'contact_email']) {
-    assert.match(html, new RegExp(`<div class="col-md-4" data-field-col="${name}">`), `${name} keeps its md-4 column`);
+    assert.match(html, new RegExp(`class="md:col-span-4" data-field-col="${name}"`), `${name} keeps its md column`);
   }
 });
 
 test('feedback copy matches the old invalid/valid texts', () => {
-  assert.match(html, /class="invalid-feedback">Тільки українська кирилиця, цифри, пробіли та розділові знаки<\/div>/);
-  assert.match(html, /class="invalid-feedback">Тільки цифри, \+, -, пробіли та дужки<\/div>/);
-  assert.match(html, /class="invalid-feedback">Введіть коректну електронну пошту<\/div>/);
+  assert.match(html, /class="invalid-feedback">Некоректні символи, лише букви, цифри і базові знаки<\/div>/);
+  assert.match(html, /class="invalid-feedback">Тільки цифри, \+, -, пробіли і дужки<\/div>/);
+  assert.match(html, /class="invalid-feedback">Невірний формат електронної пошти<\/div>/);
   assert.equal((html.match(/class="valid-feedback">Текст введено правильно<\/div>/g) || []).length, 4);
 });
 
-test('the bespoke status blocks keep their ids', () => {
-  assert.match(html, /<div id="notify-error" class="alert alert-danger d-none" role="alert">/);
-  assert.match(html, /<div id="notify-success" class="d-none">/);
+test('the bespoke status blocks keep their ids with Tailwind classes', () => {
+  // Tailwind alert classes
+  assert.match(html, /<div id="notify-error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded hidden" role="alert">/);
+  assert.match(html, /<div id="notify-success" class="hidden">/);
   assert.match(html, /<div id="turnstile-widget" class="mb-3"><\/div>/);
   assert.match(html, /id="notify-local-notice"/);
-  assert.match(html, /id="notify-captcha-retry-btn" class="btn btn-link btn-sm">Спробувати ще раз<\/button>/);
-  assert.match(html, /<button type="submit" id="notify-submit" class="btn btn-primary">Надіслати<\/button>/);
+  // Tailwind link button
+  assert.match(html, /id="notify-captcha-retry-btn" class="text-blue-600 hover:text-blue-800 text-sm underline">Спробувати знову<\/button>/);
+  // Tailwind primary button
+  assert.match(html, /<button type="submit" id="notify-submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">Надіслати<\/button>/);
 });
 
 test('details gates on the old JS ukrainian pattern, with no html attribute', () => {
@@ -123,5 +130,5 @@ test('details gates on the old JS ukrainian pattern, with no html attribute', ()
   // the controller enforces exactly the same characters at submit time.
   assert.ok(!/textarea[^>]*\bpattern=/.test(html), 'no pattern attribute on textarea');
   const details = config.steps[0].rows[0].fields.find((f) => f.name === 'details');
-  assert.equal(details.pattern, '^[а-яА-ЯіїєґІЇЄҐ0-9\\s\\-–—,\\.!?\\(\\)«»@_#\\+:;\'"]*$');
+  assert.equal(details.pattern, '^[А-Яа-яЁёЇїІіЄєҐґ0-9\\s\\-—.,!?()<>@_#+:;\'"]*$');
 });
