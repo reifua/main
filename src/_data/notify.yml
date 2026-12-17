@@ -2,7 +2,14 @@ version: 1
 id: notify
 theme: tailwind
 
-# Modal form: the runtime runs the modal life-cycle, not the wizard chrome.
+captcha:
+  enabled: true
+  sitekey: '0x4AAAAAAGwfzkr7xf8ZqKxz'
+  language: 'uk-ua'
+  localHosts:
+    - localhost
+    - 127.0.0.1
+
 behavior:
   mode: modal
   modal: "#notifyModal"
