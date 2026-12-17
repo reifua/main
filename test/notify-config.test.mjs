@@ -116,7 +116,7 @@ test('the bespoke status blocks keep their ids with Tailwind classes', () => {
   // Tailwind alert classes
   assert.match(html, /<div id="notify-error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded hidden" role="alert">/);
   assert.match(html, /<div id="notify-success" class="hidden">/);
-  assert.match(html, /<div id="turnstile-widget" class="mb-3"><\/div>/);
+  assert.match(html, /<div id="captcha-widget" class="captcha-widget-box"/);
   assert.match(html, /id="notify-local-notice"/);
   // Tailwind link button
   assert.match(html, /id="notify-captcha-retry-btn" class="text-blue-600 hover:text-blue-800 text-sm underline">Спробувати знову<\/button>/);
