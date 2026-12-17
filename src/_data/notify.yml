@@ -189,10 +189,6 @@ steps:
                 </div>
               </div>
 
-          - name: turnstile_widget
-            type: raw
-            html: '<div id="turnstile-widget" class="mb-3"></div>'
-
           - name: notify_local_notice
             type: raw
             col: hidden
