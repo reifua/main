@@ -157,8 +157,7 @@ steps:
             type: widgets
             widget: captcha
             element_id: captcha
-            #action: notify_property
-            action: add_property
+            action: notify_property
             token: cf-turnstile-response
             required: true
             class: col-span-12
@@ -190,22 +189,22 @@ steps:
                 </div>
               </div>
 
-          #- name: turnstile_widget
-          #  type: raw
-          #  html: '<div id="turnstile-widget" class="mb-3"></div>'
+          - name: turnstile_widget
+            type: raw
+            html: '<div id="turnstile-widget" class="mb-3"></div>'
 
-          #- name: notify_local_notice
-          #  type: raw
-          #  col: hidden
-          #  html: '<div class="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded mb-3 hidden" id="notify-local-notice"><small>Turnstile вимкнено (локальний режим)</small></div>'
+          - name: notify_local_notice
+            type: raw
+            col: hidden
+            html: '<div class="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded mb-3 hidden" id="notify-local-notice"><small>Turnstile вимкнено (локальний режим)</small></div>'
 
-          #- name: notify_captcha_retry
-          #  type: raw
-          #  col: hidden
-          #  html: |-
-          #    <div class="mb-3 hidden" id="notify-captcha-retry">
-          #      <button type="button" id="notify-captcha-retry-btn" class="text-blue-600 hover:text-blue-800 text-sm underline">Спробувати знову</button>
-          #    </div>
+          - name: notify_captcha_retry
+            type: raw
+            col: hidden
+            html: |-
+              <div class="mb-3 hidden" id="notify-captcha-retry">
+                <button type="button" id="notify-captcha-retry-btn" class="text-blue-600 hover:text-blue-800 text-sm underline">Спробувати знову</button>
+              </div>
 
           - name: notify_submit
             type: raw
