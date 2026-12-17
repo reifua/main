@@ -32,7 +32,6 @@ steps:
     rows:
       - class: grid grid-cols-12 gap-4
         fields:
-          # ----- Сховані службові поля -------------------------------------
           - name: honeypot_hint
             type: raw
             col: hidden
@@ -54,7 +53,6 @@ steps:
 
       - class: grid grid-cols-12 gap-4
         fields:
-          # ----- Причина (обов'язкова) --------------------------------------
           - name: reason
             type: select
             required: true
@@ -84,7 +82,6 @@ steps:
 
       - class: grid grid-cols-12 gap-4
         fields:
-          # ----- Деталі -------------------------------------------------------
           - name: details
             type: textarea
             label: Опис проблеми
@@ -102,7 +99,6 @@ steps:
 
       - class: grid grid-cols-12 gap-4
         fields:
-          # ----- Контакти (опціонально) -------------------------------------
           - name: contact_name
             type: text
             label: Ім’я
@@ -173,7 +169,6 @@ steps:
               required: Підтвердьте, що ви не робот
             helper: Якщо перевірка не з’явилася, натисніть «Спробувати ще раз».
 
-      # ----- Блоки стану -------------------------------------------------
       - class: grid grid-cols-12 gap-4
         fields:
           - name: notify_error_block
@@ -194,22 +189,22 @@ steps:
                 </div>
               </div>
 
-          - name: turnstile_widget
-            type: raw
-            html: '<div id="turnstile-widget" class="mb-3"></div>'
+          #- name: turnstile_widget
+          #  type: raw
+          #  html: '<div id="turnstile-widget" class="mb-3"></div>'
 
-          - name: notify_local_notice
-            type: raw
-            col: hidden
-            html: '<div class="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded mb-3 hidden" id="notify-local-notice"><small>Turnstile вимкнено (локальний режим)</small></div>'
+          #- name: notify_local_notice
+          #  type: raw
+          #  col: hidden
+          #  html: '<div class="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded mb-3 hidden" id="notify-local-notice"><small>Turnstile вимкнено (локальний режим)</small></div>'
 
-          - name: notify_captcha_retry
-            type: raw
-            col: hidden
-            html: |-
-              <div class="mb-3 hidden" id="notify-captcha-retry">
-                <button type="button" id="notify-captcha-retry-btn" class="text-blue-600 hover:text-blue-800 text-sm underline">Спробувати знову</button>
-              </div>
+          #- name: notify_captcha_retry
+          #  type: raw
+          #  col: hidden
+          #  html: |-
+          #    <div class="mb-3 hidden" id="notify-captcha-retry">
+          #      <button type="button" id="notify-captcha-retry-btn" class="text-blue-600 hover:text-blue-800 text-sm underline">Спробувати знову</button>
+          #    </div>
 
           - name: notify_submit
             type: raw
