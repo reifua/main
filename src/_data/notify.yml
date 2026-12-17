@@ -28,6 +28,7 @@ steps:
           # ----- Сховані службові поля -------------------------------------
           - name: honeypot_hint
             type: raw
+            col: hidden
             html: |-
               <div class="sr-only" aria-hidden="true" style="position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden;">
                 <label for="notify-honeypot">Leave this field empty</label>
