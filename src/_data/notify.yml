@@ -8,20 +8,27 @@ behavior:
   modal: "#notifyModal"
 
 settings:
-  title: Повідомити про неточність
+  title: Повідомити про неточність....
+  description: |
+    Якщо ви помітили, що оголошення містить неточну інформацію або вже не актуальне, будь ласка, повідомте нам про це...
   feedback:
-    valid: Текст введено правильно
-    invalid: Неправильний формат
-    pattern: Неправильний формат
+    valid: Виглядає наче все добре!
+    invalid: Будь ласка, заповніть це поле дійсними даними
+    pattern: Тільки українські літери, цифри та розділові знаки
     email: Введіть коректну електронну пошту
   required:
-    marker: '*'
+    marker: '&#9728;'
+    tooltip: Це поле є обов’язкове
+    message: Будь ласка, заповніть це поле
     class: text-red-600 text-sm font-bold
-    tooltip: "Це поле є обов'язковим"
-    message: "Будь ласка, заповніть це поле"
+  # Це не працює
+  #submit:
+  #  action: "{{ site.notify_endpoint }}"
+  #  method: POST
 
 steps:
   - id: form
+    title: Повідомити про неточність в оголошенні...
     rows:
       - class: grid grid-cols-12 gap-4
         fields:
@@ -45,6 +52,8 @@ steps:
           - name: property_title
             type: hidden
 
+      - class: grid grid-cols-12 gap-4
+        fields:
           # ----- Причина (обов'язкова) --------------------------------------
           - name: reason
             type: select
@@ -53,7 +62,7 @@ steps:
             placeholder: Оберіть причину
             autocomplete: "off"
             feedback:
-              valid: Причина обрана
+              valid: Причину обрано
               invalid: Оберіть причину
             validation:
               required: Оберіть причину
@@ -67,82 +76,112 @@ steps:
               - value: wrong_info
                 label: Некоректні дані в оголошенні
               - value: error
-                label: "Помилка в оголошенні (фото, опис тощо)"
+                label: "Помилка в оголошенні (адреса, контакти тощо)"
               - value: duplicate
                 label: Це дубль іншого оголошення
               - value: other
                 label: "Інше (вкажіть у деталях)"
 
+      - class: grid grid-cols-12 gap-4
+        fields:
           # ----- Деталі -------------------------------------------------------
           - name: details
             type: textarea
-            label: Деталі повідомлення
+            label: Опис проблеми
+            helper: Напишіть тут що не так з цією нерухомістю
+            minlength: 0
             maxlength: 256
-            pattern: "^[А-Яа-яЁёЇїІіЄєҐґ0-9\\s\\-—.,!?()<>@_#+:;'\"]*$"
-            autocomplete: "off"
+            placeholder: "Опишіть, що саме не так з оголошенням..."
+            autogenerate: false
             spellcheck: false
-            placeholder: "Детально, що саме не так з оголошенням..."
-            helper: '<span id="notify-counter" data-countdown="details">256</span> символів залишилось'
             feedback:
               valid: Текст введено правильно
-              invalid: Некоректні символи, лише букви, цифри і базові знаки
+              invalid: Тільки українська кирилиця, цифри, пробіли та розділові знаки
             validation:
-              pattern: Некоректні символи, лише букви, цифри і базові знаки
+              pattern: Тільки українська кирилиця, цифри, пробіли та розділові знаки
 
+      - class: grid grid-cols-12 gap-4
+        fields:
           # ----- Контакти (опціонально) -------------------------------------
           - name: contact_name
             type: text
-            label: "Ім'я (опціонально)"
-            col: md:col-span-4
+            label: Ім’я
+            required: true
+            placeholder: Тарас
+            autocomplete: given-name
+            col: col-span-12 md:col-span-4
+            pattern: ^[а-щА-ЩЬьЮюЯяЇїІіЄєҐґ']{2,30}$
             minlength: 2
-            maxlength: 50
-            pattern: "^[А-Яа-яЁёЇїІіЄєҐґ0-9\\s\\-.@_]+$"
-            autocomplete: "off"
-            placeholder: Ваше ім'я
-            feedback:
-              valid: Текст введено правильно
-              invalid: Некоректні символи, лише букви, цифри і базові знаки
+            maxlength: 30
             validation:
-              pattern: Некоректні символи, лише букви, цифри і базові знаки
+              required: Будь ласка вкажіть ім’я українською
+              minlength: Це поле має містити щонайменше 2 символи.
+              maxlength: Це поле маже містити не більше 30 символів.
+              pattern: Це поле має містити ім’я українською, на зразок цього "Ян", "Федір" або "Петро".
 
           - name: contact_phone
             type: tel
-            label: "Телефон (опціонально)"
-            col: md:col-span-4
-            minlength: 5
-            maxlength: 20
-            pattern: "^[\\+\\d\\s\\-()]+$"
-            autocomplete: "off"
-            placeholder: "+380 (__) ___-__-__"
-            feedback:
-              valid: Текст введено правильно
-              invalid: Тільки цифри, +, -, пробіли і дужки
+            label: Телефон
+            required: true
+            placeholder: "504949649"
+            prepend: "+380"
+            pattern: ^([1-9]{1})([0-9]{1})([0-9]{7})$
+            minlength: 9
+            maxlength: 9
+            col: col-span-12 md:col-span-4
             validation:
-              pattern: Тільки цифри, +, -, пробіли і дужки
+              required: Будь ласка вкажіть номер телефону у цифровому форматі
+              pattern: Невірний формат телефону
+              minlength: Це поле має містити номер телефону у цифровому форматі і щонайменше 9 цифр.
+              maxlength: Це поле має містити номер телефону у цифровому форматі і не більше 9 цифр.
+            autocomplete: "off"
 
           - name: contact_email
             type: email
-            label: "Електронна пошта (опціонально)"
-            col: md:col-span-4
+            label: Електронна пошта
+            required: false
+            placeholder: "my@email.domain.ua"
+            pattern: ^(?!.*@.*\.(ru|su|рф|xn--p1ai|cn|ir)$).+@.+\..+$
             minlength: 3
             maxlength: 254
-            pattern: "^[a-zA-Z0-9@.\\-_]+$"
-            autocomplete: "off"
-            placeholder: email@gmail.com
-            feedback:
-              valid: Текст введено правильно
-              invalid: Невірний формат електронної пошти
+            col: col-span-12 md:col-span-4
             validation:
-              email: Невірний формат електронної пошти
-              pattern: Невірний формат електронної пошти
+              required: Вкажіть електронну пошту
+              minlength: Електронна пошта має містити щонайменше 3 символи
+              maxlength: Електронна пошта не може містити більше 254 символів
+              pattern: Не правильний формат електронної пошт
+              dnscheck:
+                value: true
+                message: Домен не приймає пошту або не існує
+            autocomplete: "off"
 
-          # ----- Блоки стану -------------------------------------------------
+      - class: grid grid-cols-12 gap-4
+        fields:
+          - name: captcha
+            type: widgets
+            widget: captcha
+            element_id: captcha
+            action: notify_property
+            token: cf-turnstile-response
+            required: true
+            class: col-span-12
+            label: Підтвердьте, що ви не робот
+            theme: light
+            size: normal
+            appearance: always
+            validation:
+              required: Підтвердьте, що ви не робот
+            helper: Якщо перевірка не з’явилася, натисніть «Спробувати ще раз».
+
+      # ----- Блоки стану -------------------------------------------------
+      - class: grid grid-cols-12 gap-4
+        fields:
           - name: notify_error_block
             type: raw
             col: hidden
             html: |-
               <div id="notify-error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded hidden" role="alert">
-                Щось пішло не так, спробуйте ще раз. Спробуйте пізніше.
+                На жаль, сталася помилка. Спробуйте ще раз пізніше.
               </div>
 
           - name: notify_success_block
@@ -151,7 +190,7 @@ steps:
             html: |-
               <div id="notify-success" class="hidden">
                 <div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded" role="alert">
-                  <strong>Повідомлення надіслано!</strong> Ваше повідомлення прийнято. Ви можете закрити це вікно.
+                  <strong>Дякуємо за повідомлення!</strong> Ваше повідомлення отримано. Ми перевіримо оголошення найближчим часом.
                 </div>
               </div>
 
