@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +11,8 @@ import { loadYaml } from '../_form-engine/tools/yaml.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const VALIDATOR = join(ROOT, '_form-engine', 'tools', 'validate-config.mjs');
-const CONFIG = join(ROOT, 'src', '_data', 'add-property.yml');
+const DATA_DIR = join(ROOT, 'src', '_data');
+const CONFIG = join(DATA_DIR, 'add-property.yml');
 
 function runValidator(file, ...extra) {
   return spawnSync(process.execPath, [VALIDATOR, file, ...extra], { encoding: 'utf8' });
@@ -29,6 +30,18 @@ test('add-property.yml has no keys outside the schema', () => {
   const run = runValidator(CONFIG, '--strict');
   assert.equal(run.status, 0, run.stderr);
   assert.equal(run.stdout.match(/^\s+\? /gm)?.length ?? 0, 0, run.stdout);
+});
+
+test('every form config in src/_data validates strictly', () => {
+  // New YAML forms must pass the same gate without being added by name here.
+  const files = readdirSync(DATA_DIR).filter((name) => name.endsWith('.yml')).sort();
+  assert.ok(files.length > 0, 'no form configs found');
+
+  for (const name of files) {
+    const run = runValidator(join(DATA_DIR, name), '--strict');
+    assert.equal(run.status, 0, `${name}: ${run.stderr}${run.stdout}`);
+    assert.match(run.stdout, /valid \(schema version 1, id "[a-z-]+"\)/, `${name}: ${run.stdout}`);
+  }
 });
 
 test('the validator rejects a config that breaks the contract', () => {

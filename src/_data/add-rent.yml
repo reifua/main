@@ -5,7 +5,6 @@ theme: tailwind
 captcha:
   enabled: true
   sitekey: '0x4AAAAAAGwfzkr7xf8ZqKxz'
-  action: add_property
   language: 'uk-ua'
   localHosts:
     - localhost

@@ -5,14 +5,13 @@ theme: tailwind
 captcha:
   enabled: true
   sitekey: '0x4AAAAAAGwfzkr7xf8ZqKxz'
-  action: demo
   language: 'uk-ua'
-
-submit:
-  sendEmail: false
   localHosts:
     - localhost
     - 127.0.0.1
+
+submit:
+  sendEmail: false
 
 settings:
   title: Подання оголошення про нерухомість
