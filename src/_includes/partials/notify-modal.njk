@@ -1,8 +1,8 @@
-<div class="fixed inset-0 z-50 overflow-y-auto hidden" id="notifyModal" tabindex="-1" role="dialog" aria-labelledby="notifyModalLabel" aria-hidden="true">
-  <div class="absolute inset-0 bg-black bg-opacity-50" data-dismiss="modal"></div>
+<div class="fixed inset-0 z-50 hidden" id="notifyModal" tabindex="-1" role="dialog" aria-labelledby="notifyModalLabel" aria-hidden="true">
+  <div class="fixed inset-0 bg-black bg-opacity-50" data-dismiss="modal"></div>
 
   <div class="flex min-h-screen items-end justify-center p-4 sm:items-center sm:p-0">
-    <div class="relative w-full max-w-2xl bg-white rounded-lg shadow-xl transform transition-all">
+    <div class="relative w-full max-w-2xl bg-white rounded-lg shadow-xl transform transition-all max-h-[calc(100vh-2rem)] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
         <h5 class="text-lg font-semibold text-gray-900" id="notifyModalLabel">Повідомити про неточність</h5>
         <button type="button" class="text-2xl leading-none text-gray-500 hover:text-gray-700" data-dismiss="modal" aria-label="Закрити" title="Закрити">&times;</button>
