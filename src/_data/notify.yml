@@ -138,6 +138,7 @@ steps:
           # ----- Блоки стану -------------------------------------------------
           - name: notify_error_block
             type: raw
+            col: hidden
             html: |-
               <div id="notify-error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded hidden" role="alert">
                 Щось пішло не так, спробуйте ще раз. Спробуйте пізніше.
@@ -145,6 +146,7 @@ steps:
 
           - name: notify_success_block
             type: raw
+            col: hidden
             html: |-
               <div id="notify-success" class="hidden">
                 <div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded" role="alert">
@@ -158,10 +160,12 @@ steps:
 
           - name: notify_local_notice
             type: raw
+            col: hidden
             html: '<div class="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded mb-3 hidden" id="notify-local-notice"><small>Turnstile вимкнено (локальний режим)</small></div>'
 
           - name: notify_captcha_retry
             type: raw
+            col: hidden
             html: |-
               <div class="mb-3 hidden" id="notify-captcha-retry">
                 <button type="button" id="notify-captcha-retry-btn" class="text-blue-600 hover:text-blue-800 text-sm underline">Спробувати знову</button>

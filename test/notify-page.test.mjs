@@ -47,8 +47,8 @@ async function bakeFormApp(name) {
 
 test('notify modal partial exists with Tailwind markup', () => {
   const modal = read('src/_includes/partials/notify-modal.njk');
-  assert.match(modal, /<div class="fixed inset-0 z-50 overflow-y-auto hidden" id="notifyModal"/);
-  assert.match(modal, /class="flex min-h-full items-center justify-center p-4"/);
+  assert.match(modal, /<div class="fixed inset-0 z-50 hidden" id="notifyModal"/);
+  assert.match(modal, /class="flex min-h-screen items-center justify-center p-4"/);
   assert.match(modal, /class="absolute inset-0 bg-black bg-opacity-50" data-dismiss="modal"/);
   assert.match(modal, /class="relative w-full max-w-2xl bg-white rounded-lg shadow-xl transform transition-all"/);
   assert.match(modal, /class="text-lg font-semibold text-gray-900" id="notifyModalLabel"/);
@@ -150,7 +150,7 @@ test('notify modal config island escapes every < so the script tag cannot close 
 test('the notify island boots through the modal glue with the notify form contract', async () => {
   const { configIsland, pageJson } = await bakeNotifyModal();
   const html = `<!doctype html><html><body>
-    <div class="fixed inset-0 z-50 overflow-y-auto hidden" id="notifyModal"><div class="p-6">
+    <div class="fixed inset-0 z-50 hidden" id="notifyModal"><div class="p-6">
       <div id="notify-app" data-endpoint="https://notify-worker.nameless-shape-ac40.workers.dev"></div>
       <script id="notify-config" type="application/json">${configIsland}</script>
       <script id="notify-page" type="application/json">${pageJson}</script>
