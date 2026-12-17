@@ -82,6 +82,32 @@
     {% include "partials/footer.njk" %}
     {% if notify %}
         {% include "partials/notify-modal.njk" %}
+        <script>
+        (function() {
+            var modal = document.getElementById('notifyModal');
+            var trigger = document.getElementById('notify-trigger');
+            if (!modal || !trigger) return;
+
+            function openModal() {
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+            function closeModal() {
+                modal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+
+            trigger.addEventListener('click', openModal);
+            modal.querySelectorAll('[data-dismiss="modal"]').forEach(function(el) {
+                el.addEventListener('click', closeModal);
+            });
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                    closeModal();
+                }
+            });
+        })();
+        </script>
     {% endif %}
     <script src="{{ '/assets/js/bundle.js' | url }}"></script>
     {% if isMainScreen %}
