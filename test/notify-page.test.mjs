@@ -45,15 +45,15 @@ async function bakeFormApp(name) {
   return shortcodes.formApp(name);
 }
 
-test('notify modal partial exists with Bootstrap 4 markup', () => {
+test('notify modal partial exists with Tailwind markup', () => {
   const modal = read('src/_includes/partials/notify-modal.njk');
-  assert.match(modal, /<div class="modal fade" id="notifyModal"/);
-  assert.match(modal, /class="modal-dialog modal-lg"/);
-  assert.match(modal, /class="modal-content"/);
-  assert.match(modal, /class="modal-header"/);
-  assert.match(modal, /class="modal-title" id="notifyModalLabel"/);
-  assert.match(modal, /class="close" data-dismiss="modal"/);
-  assert.match(modal, /class="modal-body"/);
+  assert.match(modal, /<div class="fixed inset-0 z-50 overflow-y-auto hidden" id="notifyModal"/);
+  assert.match(modal, /class="flex min-h-full items-center justify-center p-4"/);
+  assert.match(modal, /class="absolute inset-0 bg-black bg-opacity-50" data-dismiss="modal"/);
+  assert.match(modal, /class="relative w-full max-w-2xl bg-white rounded-lg shadow-xl transform transition-all"/);
+  assert.match(modal, /class="text-lg font-semibold text-gray-900" id="notifyModalLabel"/);
+  assert.match(modal, /class="text-2xl leading-none text-gray-500 hover:text-gray-700" data-dismiss="modal"/);
+  assert.match(modal, /class="p-6"/);
 });
 
 test('notify modal includes notify-app with its own notify-worker endpoint', () => {
@@ -138,8 +138,8 @@ test('notify modal config island carries the whole config file', async () => {
   assert.equal(config.version, 1);
   assert.equal(config.behavior.mode, 'modal');
   assert.equal(config.behavior.modal, '#notifyModal');
-  // notify.yml carries no theme key; the modal glue falls back to bootstrap4.
-  assert.equal(config.theme, undefined);
+  // notify.yml now carries theme: tailwind
+  assert.equal(config.theme, 'tailwind');
 });
 
 test('notify modal config island escapes every < so the script tag cannot close early', async () => {
@@ -150,7 +150,7 @@ test('notify modal config island escapes every < so the script tag cannot close 
 test('the notify island boots through the modal glue with the notify form contract', async () => {
   const { configIsland, pageJson } = await bakeNotifyModal();
   const html = `<!doctype html><html><body>
-    <div class="modal fade" id="notifyModal"><div class="modal-body">
+    <div class="fixed inset-0 z-50 overflow-y-auto hidden" id="notifyModal"><div class="p-6">
       <div id="notify-app" data-endpoint="https://notify-worker.nameless-shape-ac40.workers.dev"></div>
       <script id="notify-config" type="application/json">${configIsland}</script>
       <script id="notify-page" type="application/json">${pageJson}</script>
