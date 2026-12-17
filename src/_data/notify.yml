@@ -157,7 +157,8 @@ steps:
             type: widgets
             widget: captcha
             element_id: captcha
-            action: notify_property
+            #action: notify_property
+            action: add_property
             token: cf-turnstile-response
             required: true
             class: col-span-12
