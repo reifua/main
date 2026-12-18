@@ -180,17 +180,17 @@ steps:
         fields:
           - name: notify_error_block
             type: raw
-            col: hidden
+            col: col-span-12
             html: |-
-              <div id="notify-error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded hidden" role="alert">
+              <div id="notify-error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded d-none" role="alert">
                 На жаль, сталася помилка. Спробуйте ще раз пізніше.
               </div>
 
           - name: notify_success_block
             type: raw
-            col: hidden
+            col: col-span-12
             html: |-
-              <div id="notify-success" class="hidden">
+              <div id="notify-success" class="d-none">
                 <div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded" role="alert">
                   <strong>Дякуємо за повідомлення!</strong> Ваше повідомлення отримано. Ми перевіримо оголошення найближчим часом.
                 </div>
@@ -198,17 +198,18 @@ steps:
 
           - name: notify_local_notice
             type: raw
-            col: hidden
-            html: '<div class="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded mb-3 hidden" id="notify-local-notice"><small>Turnstile вимкнено (локальний режим)</small></div>'
+            col: col-span-12
+            html: '<div id="notify-local-notice" class="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded mb-3 d-none"><small>Turnstile вимкнено (локальний режим)</small></div>'
 
           - name: notify_captcha_retry
             type: raw
-            col: hidden
+            col: col-span-12
             html: |-
-              <div class="mb-3 hidden" id="notify-captcha-retry">
+              <div id="notify-captcha-retry" class="mb-3 d-none">
                 <button type="button" id="notify-captcha-retry-btn" class="text-blue-600 hover:text-blue-800 text-sm underline">Спробувати знову</button>
               </div>
 
           - name: notify_submit
             type: raw
+            col: col-span-12
             html: '<button type="submit" id="notify-submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">Надіслати</button>'

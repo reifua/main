@@ -10,6 +10,21 @@
 
       <div class="p-6">
         <p class="text-gray-600 mb-4">Якщо ви помітили помилку в оголошенні, будь ласка, повідомте нас про це.</p>
+
+        {# form-engine toggles the Bootstrap utility `d-none` for status blocks,
+           the submit button and field groups. Keep that contract here instead
+           of loading Bootstrap into a Tailwind page. The renderer wraps each
+           raw block in a grid cell, so collapse that cell while its only child
+           is hidden - otherwise the hidden blocks leave empty rows. #}
+        <style>
+          .d-none { display: none !important; }
+          #notify-app div:has(> #notify-error.d-none),
+          #notify-app div:has(> #notify-success.d-none),
+          #notify-app div:has(> #notify-local-notice.d-none),
+          #notify-app div:has(> #notify-captcha-retry.d-none),
+          #notify-app div:has(> #notify-submit.d-none) { display: none; }
+        </style>
+
         <div id="notify-app" data-endpoint="https://notify-worker.nameless-shape-ac40.workers.dev"></div>
 
         {# The form is rendered by assets/js/form-engine/app.js, so Nunjucks hands it

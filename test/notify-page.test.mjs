@@ -93,11 +93,28 @@ test('default layout includes notify modal conditionally on notify flag', () => 
 test('notify modal delegates open/close to bindModals so captcha mounts on shown', () => {
   const layout = read('src/_includes/layouts/default.njk');
   // The engine fires show/shown/hidden.bs.modal for non-Bootstrap dialogs;
-  // modal-form.js mounts captcha on `shown`. Direct class toggling would
-  // skip that event and leave #captcha-widget empty.
+  // modal-form.js mounts captcha on `shown`. Direct class toggling on open
+  // would skip that event and leave #captcha-widget empty.
   assert.match(layout, /show\.bs\.modal/);
+  assert.match(layout, /hide\.bs\.modal/);
   assert.match(layout, /hidden\.bs\.modal/);
-  assert.doesNotMatch(layout, /classList\.(?:remove|add)\(['"]hidden['"]\)/);
+  assert.doesNotMatch(layout, /getElementById\(['"]notify-trigger['"]\)/);
+  // wireActions() stops the click on [data-dismiss] from reaching bindModals(),
+  // so the engine only fires `hide` - finish it here and re-fire `hidden`.
+  assert.match(layout, /addEventListener\(['"]hide\.bs\.modal['"]/);
+  assert.match(layout, /modal\.classList\.add\(['"]hidden['"]\)/);
+  assert.match(layout, /dispatchEvent\(new CustomEvent\(['"]hidden\.bs\.modal['"]/);
+});
+
+test('notify modal keeps the d-none status contract without loading Bootstrap', () => {
+  const modal = read('src/_includes/partials/notify-modal.njk');
+  // Boot status blocks and the submit button are toggled with `d-none` by the
+  // engine. The Tailwind page defines that one utility itself and collapses
+  // the otherwise-empty grid cells.
+  assert.match(modal, /\.d-none\s*\{\s*display:\s*none\s*!important/);
+  assert.match(modal, /#notify-app div:has\(> #notify-success\.d-none\)/);
+  assert.match(modal, /#notify-app div:has\(> #notify-submit\.d-none\)/);
+  assert.doesNotMatch(modal, /bootstrap4\.css/);
 });
 
 test('rental_entry layout enables notify and has correct front matter', () => {

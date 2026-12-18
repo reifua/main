@@ -112,16 +112,23 @@ test('feedback copy matches the user invalid/valid texts', () => {
   assert.equal((html.match(/class="valid-feedback">Виглядає наче все добре!<\/div>/g) || []).length, 3);
 });
 
-test('the bespoke status blocks keep their ids with Tailwind classes', () => {
-  // Tailwind alert classes
-  assert.match(html, /<div id="notify-error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded hidden" role="alert">/);
-  assert.match(html, /<div id="notify-success" class="hidden">/);
+test('the bespoke status blocks keep their ids with the form-engine d-none contract', () => {
+  // modal-form.js shows/hides status by toggling Bootstrap's `d-none`, even on
+  // Tailwind forms. Tailwind `hidden` here would never be removed and the
+  // success banner would stay invisible after a successful submit.
+  assert.match(html, /<div id="notify-error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded d-none" role="alert">/);
+  assert.match(html, /<div id="notify-success" class="d-none">/);
+  assert.match(html, /<div id="notify-local-notice" class="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded mb-3 d-none"/);
+  assert.match(html, /<div id="notify-captcha-retry" class="mb-3 d-none">/);
   assert.match(html, /<div id="captcha-widget" class="captcha-widget-box"/);
-  assert.match(html, /id="notify-local-notice"/);
   // Tailwind link button
   assert.match(html, /id="notify-captcha-retry-btn" class="text-blue-600 hover:text-blue-800 text-sm underline">Спробувати знову<\/button>/);
   // Tailwind primary button
   assert.match(html, /<button type="submit" id="notify-submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">Надіслати<\/button>/);
+  // Hidden status blocks sit in grid cells; empty cells must not leave gaps.
+  for (const id of ['notify-error', 'notify-success', 'notify-local-notice', 'notify-captcha-retry']) {
+    assert.match(html, new RegExp(`<div class="col-span-12"><div id="${id}" class="[^"]*d-none"`), `${id} cell collapses while hidden`);
+  }
 });
 
 test('details gates on the JS ukrainian pattern, with no html attribute', () => {

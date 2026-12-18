@@ -87,22 +87,31 @@
             var modal = document.getElementById('notifyModal');
             if (!modal) return;
 
-            // bindModals() from form-engine owns opening/closing through
-            // data-toggle / data-target / data-dismiss and fires the
-            // show/shown/hidden.bs.modal events the form glue listens to.
-            // mountCaptcha() runs on `shown`, so the captcha only appears
-            // when the dialog is actually opened. This script only adds the
-            // page-level pieces the addon does not cover.
+            // bindModals() opens the dialog on data-toggle/data-target and fires
+            // show/shown.bs.modal; modal-form.js mounts captcha on `shown`.
             modal.addEventListener('show.bs.modal', function() {
                 document.body.style.overflow = 'hidden';
             });
+
+            // wireActions() binds every [data-dismiss="modal"] with
+            // stopPropagation(), so bindModals() never sees those clicks. Its
+            // cancel handler dispatches `hide.bs.modal` instead - finish the
+            // hide here. `hidden.bs.modal` then unlocks scroll and unmounts
+            // captcha through the form glue.
+            modal.addEventListener('hide.bs.modal', function() {
+                if (modal.classList.contains('hidden')) return;
+                modal.classList.add('hidden');
+                modal.setAttribute('aria-hidden', 'true');
+                modal.dispatchEvent(new CustomEvent('hidden.bs.modal', { bubbles: true }));
+            });
+
             modal.addEventListener('hidden.bs.modal', function() {
                 document.body.style.overflow = '';
             });
+
             document.addEventListener('keydown', function(e) {
                 if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-                    var dismiss = modal.querySelector('[data-dismiss="modal"]');
-                    if (dismiss) dismiss.click();
+                    modal.dispatchEvent(new CustomEvent('hide.bs.modal', { bubbles: true }));
                 }
             });
         })();
