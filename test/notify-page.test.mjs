@@ -90,10 +90,24 @@ test('default layout includes notify modal conditionally on notify flag', () => 
   assert.match(layout, /\{%\s*endif\s*%\}/);
 });
 
+test('notify modal delegates open/close to bindModals so captcha mounts on shown', () => {
+  const layout = read('src/_includes/layouts/default.njk');
+  // The engine fires show/shown/hidden.bs.modal for non-Bootstrap dialogs;
+  // modal-form.js mounts captcha on `shown`. Direct class toggling would
+  // skip that event and leave #captcha-widget empty.
+  assert.match(layout, /show\.bs\.modal/);
+  assert.match(layout, /hidden\.bs\.modal/);
+  assert.doesNotMatch(layout, /classList\.(?:remove|add)\(['"]hidden['"]\)/);
+});
+
 test('rental_entry layout enables notify and has correct front matter', () => {
   const layout = read('src/_includes/layouts/rental_entry.njk');
   assert.match(layout, /^notify:\s*true$/m);
   assert.doesNotMatch(layout, /notifyPage/); // notifyPage now handled in partial via shortcode
+  // bindModals() needs these to open a Tailwind dialog and fire `shown`,
+  // which is what mounts the captcha in modal-form.js.
+  assert.match(layout, /id="notify-trigger"[^>]*data-toggle="modal"/);
+  assert.match(layout, /data-target="#notifyModal"/);
 });
 
 test('notify config validates against schema', () => {

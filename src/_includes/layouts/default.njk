@@ -85,25 +85,24 @@
         <script>
         (function() {
             var modal = document.getElementById('notifyModal');
-            var trigger = document.getElementById('notify-trigger');
-            if (!modal || !trigger) return;
+            if (!modal) return;
 
-            function openModal() {
-                modal.classList.remove('hidden');
+            // bindModals() from form-engine owns opening/closing through
+            // data-toggle / data-target / data-dismiss and fires the
+            // show/shown/hidden.bs.modal events the form glue listens to.
+            // mountCaptcha() runs on `shown`, so the captcha only appears
+            // when the dialog is actually opened. This script only adds the
+            // page-level pieces the addon does not cover.
+            modal.addEventListener('show.bs.modal', function() {
                 document.body.style.overflow = 'hidden';
-            }
-            function closeModal() {
-                modal.classList.add('hidden');
+            });
+            modal.addEventListener('hidden.bs.modal', function() {
                 document.body.style.overflow = '';
-            }
-
-            trigger.addEventListener('click', openModal);
-            modal.querySelectorAll('[data-dismiss="modal"]').forEach(function(el) {
-                el.addEventListener('click', closeModal);
             });
             document.addEventListener('keydown', function(e) {
                 if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-                    closeModal();
+                    var dismiss = modal.querySelector('[data-dismiss="modal"]');
+                    if (dismiss) dismiss.click();
                 }
             });
         })();
