@@ -1,17 +1,20 @@
-// notify handler for rent.if.ua. Adapted from
-// realtyua/main/workers/notify-worker.js; delivery settings use rent.if.ua.
+// Manifest-driven notify handler for rent.if.ua.
+// Form fields, labels, required rules, captcha action and sendEmail come from
+// /assets/data/forms/notify.json. Context fields without labels (URL, UID,
+// owner email/title) stay as an explicit block in the email body.
 
-import { jsonResponse, corsHeaders, verifyTurnstile, checkSpamTraps, siteHostname } from './turnstile.js';
+import {
+  jsonResponse,
+  corsHeaders,
+  verifyTurnstile,
+  loadManifest,
+  siteHostname,
+  checkSpamTraps,
+} from './turnstile.js';
+import { buildSubmissionBody, validateManifest } from './form-validation.js';
 
-const NOTIFY_REASONS = {
-  not_actual: 'Оголошення вже не актуальне (продано/здано)',
-  moved_to_archive: 'Помилково переміщено в архів',
-  wrong_price: 'Ціна вказана неправильно',
-  wrong_info: 'Інформація в описі неточна',
-  error: 'Помилка в оголошенні (адреса, контакти тощо)',
-  duplicate: 'Дублікат іншого оголошення',
-  other: 'Інше',
-};
+const FORM_ID = 'notify';
+const DEFAULT_CAPTCHA_ACTION = 'notify_property';
 
 export default {
   async fetch(request, env) {
@@ -28,10 +31,8 @@ export default {
     } catch (err) {
       return jsonResponse({ success: false, error: 'Invalid data', code: 'E_INVALID_PAYLOAD' }, 400);
     }
-
-    const turnstile = await verifyTurnstile(data['cf-turnstile-response'], 'notify_property', env);
-    if (!turnstile.ok) {
-      return jsonResponse({ success: false, error: turnstile.error, code: turnstile.code }, turnstile.status);
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      return jsonResponse({ success: false, error: 'Invalid data', code: 'E_INVALID_PAYLOAD' }, 400);
     }
 
     const spam = checkSpamTraps(data);
@@ -39,12 +40,30 @@ export default {
       return jsonResponse({ success: false, error: spam.error, code: 'E_SPAM' }, spam.status);
     }
 
-    const site = siteHostname(request);
-    const reasonText = NOTIFY_REASONS[data.reason] || data.reason || '';
+    const manifest = await loadManifest(env, FORM_ID);
+    if (!manifest || manifest.id !== FORM_ID || !Array.isArray(manifest.fields) || manifest.fields.length === 0) {
+      return jsonResponse({ success: false, error: 'Form configuration not found', code: 'E_FORM_UNKNOWN' }, 400);
+    }
 
-    const to = env.NOTIFY_EMAIL || 'info@realestate.net.ua';
-    const from = env.MAIL_FROM || 'noreply@sent.rent.if.ua';
-    const replyTo = data.contact_email || env.MAIL_REPLY_TO || from;
+    const captchaCfg = manifest.captcha || {};
+    const captchaAction = captchaCfg.action || DEFAULT_CAPTCHA_ACTION;
+    const turnstile = await verifyTurnstile(data['cf-turnstile-response'], captchaAction, env);
+    if (!turnstile.ok) {
+      return jsonResponse({ success: false, error: turnstile.error, code: turnstile.code }, turnstile.status);
+    }
+
+    const { errors } = validateManifest(manifest, data);
+    if (errors && Object.keys(errors).length) {
+      return jsonResponse({ success: false, errors: errors }, 400);
+    }
+
+    const sendEmail = !(manifest.submit && manifest.submit.sendEmail === false);
+    if (!sendEmail) {
+      return jsonResponse({ success: true });
+    }
+
+    const site = siteHostname(request);
+    const { lines } = buildSubmissionBody(manifest, data);
 
     const text = [
       'Повідомлення про неточність',
@@ -54,19 +73,17 @@ export default {
       'URL оголошення: ' + (data.property_url || ''),
       'UID: ' + (data.uid || ''),
       'Email власника: ' + (data.property_email || ''),
-      'Причина: ' + reasonText,
-      'Деталі: ' + (data.details || ''),
       '',
-      'Контакти:',
-      "  Ім'я: " + (data.contact_name || ''),
-      '  Телефон: ' + (data.contact_phone || ''),
-      '  Email: ' + (data.contact_email || ''),
+      ...lines,
       '',
       '---',
       'Надіслано через форму на сайті',
     ].join('\n');
 
     const subject = '[' + site + '] Неточність: ' + (data.property_title || data.uid || 'оголошення');
+    const to = env.NOTIFY_EMAIL || 'info@realestate.net.ua';
+    const from = env.MAIL_FROM || 'noreply@sent.rent.if.ua';
+    const replyTo = data.contact_email || env.MAIL_REPLY_TO || from;
 
     if (!env.EMAIL) {
       return jsonResponse({ success: false, error: 'Mail sending unavailable', code: 'E_MAIL_UNAVAILABLE' }, 500);
