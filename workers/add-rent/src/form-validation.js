@@ -209,13 +209,24 @@ function carriesData(field) {
 export function validateManifest(manifest, data) {
   const fields = Array.isArray(manifest.fields) ? manifest.fields : [];
   const settings = manifest.settings || {};
-  const locRoot = manifest.locationWidget || 'location_widget';
+
+  // Legacy manifests carried locationWidget as a string and location as an
+  // array of field definitions. Canonical 1.0.13 manifests carry the widget
+  // object (with `name` and `fields`) instead. Support both without changing
+  // the generated manifest or the published package version.
+  const widget = manifest.locationWidget && typeof manifest.locationWidget === 'object'
+    ? manifest.locationWidget
+    : null;
+  const locRoot = widget
+    ? (widget.name || 'location_widget')
+    : ((typeof manifest.locationWidget === 'string' && manifest.locationWidget) || 'location_widget');
 
   const location = {};
-  if (Array.isArray(manifest.location)) {
-    for (const lc of manifest.location) {
-      if (lc && lc.name) location[lc.name] = lc;
-    }
+  const locationFields = Array.isArray(manifest.location)
+    ? manifest.location
+    : (widget && Array.isArray(widget.fields) ? widget.fields : []);
+  for (const lc of locationFields) {
+    if (lc && lc.name) location[lc.name] = lc;
   }
 
   const errors = {};
