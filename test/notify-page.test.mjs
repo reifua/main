@@ -56,6 +56,14 @@ test('notify modal partial exists with Tailwind markup', () => {
   assert.match(modal, /class="p-6"/);
 });
 
+test('notify modal declares aria-modal on the dialog root', () => {
+  const modal = read('src/_includes/partials/notify-modal.njk');
+  assert.match(
+    modal,
+    /<div class="fixed inset-0 z-50 overflow-y-auto hidden" id="notifyModal"[^>]*role="dialog"[^>]*aria-modal="true"/
+  );
+});
+
 test('notify modal includes notify-app with its own notify-worker endpoint', () => {
   const modal = read('src/_includes/partials/notify-modal.njk');
   assert.match(modal, /id="notify-app" data-endpoint="https:\/\/notify-worker\.nameless-shape-ac40\.workers\.dev"/);
@@ -104,6 +112,43 @@ test('notify modal delegates open/close to bindModals so captcha mounts on shown
   assert.match(layout, /addEventListener\(['"]hide\.bs\.modal['"]/);
   assert.match(layout, /modal\.classList\.add\(['"]hidden['"]\)/);
   assert.match(layout, /dispatchEvent\(new CustomEvent\(['"]hidden\.bs\.modal['"]/);
+});
+
+test('notify modal remembers the opener and restores focus on close', () => {
+  const layout = read('src/_includes/layouts/default.njk');
+  assert.match(layout, /var trigger = null;/);
+  assert.match(
+    layout,
+    /addEventListener\(['"]show\.bs\.modal['"][\s\S]{0,200}?trigger = document\.activeElement;/
+  );
+  assert.match(
+    layout,
+    /addEventListener\(['"]shown\.bs\.modal['"][\s\S]{0,200}?modal\.focus\(\);/
+  );
+  assert.match(
+    layout,
+    /addEventListener\(['"]hidden\.bs\.modal['"][\s\S]{0,300}?trigger\.focus\(\);/
+  );
+  assert.match(layout, /document\.contains\(trigger\)/);
+});
+
+test('notify modal traps Tab inside the dialog but lets Escape close it', () => {
+  const layout = read('src/_includes/layouts/default.njk');
+  const keydown = layout.match(
+    /document\.addEventListener\(['"]keydown['"], function\(e\) \{[\s\S]*?\n            \}\);/
+  );
+  assert.ok(keydown, 'the inline script installs one keydown listener');
+  const handler = keydown[0];
+  assert.match(handler, /e\.key !== 'Tab'/);
+  assert.match(handler, /e\.shiftKey/);
+  assert.match(handler, /items\[0\]/);
+  assert.match(handler, /last\.focus\(\)/);
+  assert.match(handler, /first\.focus\(\)/);
+
+  const escapeBranch = handler.match(/if \(e\.key === 'Escape'[\s\S]*?\n                \}/);
+  assert.ok(escapeBranch, 'Escape still closes the dialog');
+  assert.match(escapeBranch[0], /hide\.bs\.modal/);
+  assert.doesNotMatch(escapeBranch[0], /preventDefault/);
 });
 
 test('notify modal keeps the d-none status contract without loading Bootstrap', () => {

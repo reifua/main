@@ -86,11 +86,36 @@
         (function() {
             var modal = document.getElementById('notifyModal');
             if (!modal) return;
+            var trigger = null;
+
+            var isOpen = function() {
+                return !modal.classList.contains('hidden') &&
+                    modal.getAttribute('aria-hidden') !== 'true';
+            };
+
+            var focusables = function() {
+                var selector = 'a[href], button:not([disabled]), input:not([disabled]),' +
+                    ' select:not([disabled]), textarea:not([disabled]), iframe,' +
+                    ' [tabindex]:not([tabindex="-1"])';
+                return Array.prototype.filter.call(modal.querySelectorAll(selector), function(el) {
+                    return !el.hasAttribute('hidden') &&
+                        !el.classList.contains('d-none') &&
+                        (!el.getClientRects || el.getClientRects().length > 0);
+                });
+            };
 
             // bindModals() opens the dialog on data-toggle/data-target and fires
             // show/shown.bs.modal; modal-form.js mounts captcha on `shown`.
+            // Remember the opener before the overlay takes focus.
             modal.addEventListener('show.bs.modal', function() {
+                trigger = document.activeElement;
                 document.body.style.overflow = 'hidden';
+            });
+
+            // Focus the dialog itself (tabindex="-1"), not the first field:
+            // screen readers announce the dialog before captcha mounts on shown.
+            modal.addEventListener('shown.bs.modal', function() {
+                if (isOpen()) modal.focus();
             });
 
             // wireActions() binds every [data-dismiss="modal"] with
@@ -107,11 +132,34 @@
 
             modal.addEventListener('hidden.bs.modal', function() {
                 document.body.style.overflow = '';
+                if (trigger && document.contains(trigger) && trigger.focus) {
+                    trigger.focus();
+                }
+                trigger = null;
             });
 
             document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                if (e.key === 'Escape' && isOpen()) {
                     modal.dispatchEvent(new CustomEvent('hide.bs.modal', { bubbles: true }));
+                    return;
+                }
+                if (e.key !== 'Tab' || !isOpen()) return;
+
+                var items = focusables();
+                var first = items[0];
+                var last = items[items.length - 1];
+                var active = document.activeElement;
+                if (!first) {
+                    e.preventDefault();
+                    modal.focus();
+                } else if (e.shiftKey) {
+                    if (active === first || active === modal || !modal.contains(active)) {
+                        e.preventDefault();
+                        last.focus();
+                    }
+                } else if (active === last || !modal.contains(active)) {
+                    e.preventDefault();
+                    first.focus();
                 }
             });
         })();
