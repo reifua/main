@@ -106,10 +106,8 @@ dist
 # Local Netlify folder
 .netlify
 
-# Cloudflare Workers (MOD-4)
-workers/*/node_modules/
-workers/*/.wrangler/
-workers/*/.dev.vars
+# Cloudflare Workers (MOD-4) — source moved to private realtyua/workers
+/workers/
 
 # ctags
 **/tags
