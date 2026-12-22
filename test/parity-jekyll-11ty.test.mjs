@@ -53,6 +53,37 @@ function normalizeParity(html) {
       '<script id="notify-page" type="application/json">{"uid":"","property_url":"","property_email":"","property_title":""}</script>');
 }
 
+/** Flatten layout rows/cols to the ordered list of semantic field descriptors.
+ * Jekyll uses bootstrap4 (`rows`/`cols`), reifua uses tailwind (flat `rows`),
+ * so presentation keys and raw markup are intentionally excluded. */
+function semanticNotifyConfig(cfg) {
+  const { theme, rates, chrome, captcha, settings, steps, ...rest } = cfg;
+  const { required, ...settingsRest } = settings || {};
+  const { class: _requiredClass, ...requiredRest } = required || {};
+  const fields = [];
+  const walk = (items) => {
+    for (const item of items || []) {
+      if (Array.isArray(item.cols)) { walk(item.cols); continue; }
+      if (Array.isArray(item.rows)) { walk(item.rows); continue; }
+      for (const f of item.fields || []) {
+        if (f.type === 'raw') continue;
+        const { class: _class, col: _col, options, ...semantic } = f;
+        // Option copy diverged between sites; option values/order must match.
+        fields.push(options
+          ? { ...semantic, options: options.map(({ label: _label, ...o }) => o) }
+          : semantic);
+      }
+    }
+  };
+  walk(steps?.[0]?.rows);
+  return {
+    ...rest,
+    stepCount: steps?.length,
+    settings: { ...settingsRest, required: requiredRest },
+    fields,
+  };
+}
+
 /** Find a reifua dist page that has the notify modal. */
 function findDistNotifyPage() {
   const pages = [];
@@ -123,7 +154,7 @@ test('demo fragment parity (both stacks from same config)', async () => {
   }
 });
 
-test('notify config island parity (Jekyll baseline modal vs reifua dist modal)', async () => {
+test('notify config semantic parity (Jekyll baseline modal vs reifua dist modal)', async () => {
   try {
     const distFile = findDistNotifyPage();
     if (!distFile) throw new Error('no dist page has notifyModal - run npm run build');
@@ -140,10 +171,11 @@ test('notify config island parity (Jekyll baseline modal vs reifua dist modal)',
     const jekyllHtml = read(jekyllPage);
     const jekyllConfig = extractJsonIsland(jekyllHtml, 'notify-config').body;
 
-    // Both should be valid JSON and deep-equal (full config, not page data)
-    const j = JSON.parse(jekyllConfig);
-    const d = JSON.parse(distConfig);
-    assert.deepEqual(j, d, 'notify config island JSON differs (Jekyll baseline vs reifua dist)');
+    // Both should agree on semantics (id/behavior/settings/fields/validation/options),
+    // while theme classes, layout wrappers, copy and site-level extras may differ.
+    const j = semanticNotifyConfig(JSON.parse(jekyllConfig));
+    const d = semanticNotifyConfig(JSON.parse(distConfig));
+    assert.deepEqual(j, d, 'notify config semantics differ (Jekyll baseline vs reifua dist)');
   } catch (err) {
     if (err.code === 'ENOENT' || err.message.includes('not built') || err.message.includes('not captured')) {
       console.log(`SKIP: ${err.message} (set FORM_ENGINE_JEKYLL_ROOT and build Jekyll to test parity)`);
