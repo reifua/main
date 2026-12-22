@@ -1,8 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import worker from '../workers/add-rent/src/index.js';
-import { loadManifest, isValidFormId } from '../workers/add-rent/src/turnstile.js';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+// Worker sources were moved out of the public repo (04f0073) into the private
+// realtyua/workers repo; override with WORKERS_ROOT if checked out elsewhere.
+const WORKERS_ROOT = process.env.WORKERS_ROOT
+  || 'C:/Users/Vasyl/Documents/GitHub/realtyua/workers/reifua';
+const SRC = join(WORKERS_ROOT, 'add-rent', 'src');
+const hasSources = existsSync(join(SRC, 'index.js')) && existsSync(join(SRC, 'turnstile.js'));
+
+let worker;
+let loadManifest;
+let isValidFormId;
+if (hasSources) {
+  worker = (await import(pathToFileURL(join(SRC, 'index.js')).href)).default;
+  ({ loadManifest, isValidFormId } = await import(pathToFileURL(join(SRC, 'turnstile.js')).href));
+}
+const t = hasSources ? test : test.skip;
 
 function makeEnv(overrides = {}) {
   const sent = [];
@@ -73,7 +90,7 @@ function installGlobals({ manifestById, turnstile = { success: true, action: 'ad
   };
 }
 
-test('form id validation accepts config ids and rejects bad values', () => {
+t('form id validation accepts config ids and rejects bad values', () => {
   assert.equal(isValidFormId('add-property'), true);
   assert.equal(isValidFormId('demo'), true);
   assert.equal(isValidFormId('add_rent'), false);
@@ -82,7 +99,7 @@ test('form id validation accepts config ids and rejects bad values', () => {
   assert.equal(isValidFormId(null), false);
 });
 
-test('loadManifest fetches per-id manifest and caches it', async () => {
+t('loadManifest fetches per-id manifest and caches it', async () => {
   let calls = 0;
   const store = new Map();
   globalThis.caches = { default: { match: async (u) => store.get(u) || null, put: async (u, r) => { store.set(u, r); } } };
@@ -97,7 +114,7 @@ test('loadManifest fetches per-id manifest and caches it', async () => {
   assert.equal(calls, 1);
 });
 
-test('missing form id returns E_FORM_UNKNOWN', async () => {
+t('missing form id returns E_FORM_UNKNOWN', async () => {
   installGlobals({ manifestById: { demo: manifestFor('demo', { sendEmail: false, action: 'demo' }) } });
   const { env, sent } = makeEnv();
   const res = await worker.fetch(jsonRequest({ data: { name: 'A' } }), env);
@@ -107,7 +124,7 @@ test('missing form id returns E_FORM_UNKNOWN', async () => {
   assert.equal(sent.length, 0);
 });
 
-test('unknown form id returns E_FORM_UNKNOWN', async () => {
+t('unknown form id returns E_FORM_UNKNOWN', async () => {
   installGlobals({ manifestById: {} });
   const { env } = makeEnv();
   const res = await worker.fetch(jsonRequest({ form: 'nope', data: { name: 'A' } }), env);
@@ -116,7 +133,7 @@ test('unknown form id returns E_FORM_UNKNOWN', async () => {
   assert.equal(body.code, 'E_FORM_UNKNOWN');
 });
 
-test('legacy ?form=demo route is not handled (no special case)', async () => {
+t('legacy ?form=demo route is not handled (no special case)', async () => {
   installGlobals({ manifestById: { demo: manifestFor('demo', { sendEmail: false, action: 'demo' }) }, turnstile: { success: true, action: 'demo', hostname: 'www.rent.if.ua' } });
   const { env, sent } = makeEnv();
   // no form field, only query param -> must fail as unknown form, not succeed
@@ -127,7 +144,7 @@ test('legacy ?form=demo route is not handled (no special case)', async () => {
   assert.equal(sent.length, 0);
 });
 
-test('demo manifest with sendEmail:false returns success without sending email', async () => {
+t('demo manifest with sendEmail:false returns success without sending email', async () => {
   installGlobals({ manifestById: { demo: manifestFor('demo', { sendEmail: false, action: 'demo' }) }, turnstile: { success: true, action: 'demo', hostname: 'www.rent.if.ua' } });
   const { env, sent } = makeEnv();
   const res = await worker.fetch(multipartRequest({ form: 'demo', data: { name: 'Test' } }), env);
@@ -137,7 +154,7 @@ test('demo manifest with sendEmail:false returns success without sending email',
   assert.equal(sent.length, 0);
 });
 
-test('add-rent sends email and includes submitted field in body', async () => {
+t('add-rent sends email and includes submitted field in body', async () => {
   installGlobals({ manifestById: { 'add-rent': manifestFor('add-rent', { sendEmail: true, action: 'add_property' }) }, turnstile: { success: true, action: 'add_property', hostname: 'www.rent.if.ua' } });
   const { env, sent } = makeEnv();
   const res = await worker.fetch(multipartRequest({ form: 'add-rent', data: { name: 'Олег', email: 'o@example.com', message: 'Привіт' } }), env);
@@ -151,7 +168,7 @@ test('add-rent sends email and includes submitted field in body', async () => {
   assert.match(sent[0].text, /Повідомлення: Привіт/);
 });
 
-test('captcha action mismatch returns E_CAPTCHA_ACTION', async () => {
+t('captcha action mismatch returns E_CAPTCHA_ACTION', async () => {
   installGlobals({ manifestById: { 'add-rent': manifestFor('add-rent', { sendEmail: true, action: 'add_property' }) }, turnstile: { success: true, action: 'demo', hostname: 'www.rent.if.ua' } });
   const { env, sent } = makeEnv();
   const res = await worker.fetch(multipartRequest({ form: 'add-rent', data: { name: 'Олег' } }), env);
@@ -161,7 +178,7 @@ test('captcha action mismatch returns E_CAPTCHA_ACTION', async () => {
   assert.equal(sent.length, 0);
 });
 
-test('manifest missing/invalid for id returns E_FORM_UNKNOWN', async () => {
+t('manifest missing/invalid for id returns E_FORM_UNKNOWN', async () => {
   // manifest exists but wrong id inside
   installGlobals({ manifestById: { broken: { id: 'other', fields: [{name:'x'}], submit: {sendEmail: true}, captcha: {action:'add_property'} } } });
   const { env } = makeEnv();
